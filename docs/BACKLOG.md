@@ -4,22 +4,24 @@ Mover cada linha entre seções, mantendo ID. P0 desbloqueia outras entregas, P1
 
 ## Atual
 
-Nenhuma implementação em curso. Próxima tarefa pronta para seleção — AOTP-003.
+Nenhuma implementação em curso. Próxima tarefa pronta para seleção — AOTP-005.
 
 ## A fazer
 
-| ID       | Prioridade | Aceite                                                                                                      | Evidência esperada                                                                                        |
-| -------- | ---------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| AOTP-003 | P1         | RF12–13, RNF12. Mudança de clima e de horário altera o cenário e movimento reduzido pausa efeitos.          | Testar mapeamento de condições, snapshots visuais e preferência emulada.                                  |
-| AOTP-004 | P0         | RF07, RNF04–06. Validar modelo gratuito, consumir via Worker e apresentar regras locais em timeout ou cota. | Testes de contrato, entrada excessiva, 429, saída inválida e medição de uso com provedor real.            |
-| AOTP-005 | P1         | RF08–09. Pergunta ambígua pede cidade, mudança de rota preserva contexto da aba.                            | Integração de intenções e E2E bilíngue com pergunta fora do escopo.                                       |
-| AOTP-006 | P1         | RF15. Exibir duas cidades com fusos diferentes e preservar resultado válido se outra consulta falhar.       | Testes de normalização e E2E parcial.                                                                     |
-| AOTP-007 | P1         | RF16. Validar ordem de datas, período parcial e ausência total de cobertura.                                | Unitários de intervalos e E2E de checklist salvo mediante escolha.                                        |
-| AOTP-008 | P1         | RF17–18. Indicar natureza dos avisos e copiar quando compartilhamento nativo faltar.                        | Testar limiares documentados, cancelamento e conteúdo compartilhado.                                      |
-| AOTP-009 | P2         | RF19–20, RNF01–12. Revisar UI, dados, segurança, desempenho e resiliência.                                  | Relatório por navegador, axe, teclado, leitor de tela, Lighthouse, testes de falha e auditoria do bundle. |
-| AOTP-010 | P2         | Revalidar RF01–20 e RNF01–12. Confirmar licenças, custos e documentação.                                    | Checklist de release, instalação limpa e suíte completa. Não publicar.                                    |
+| ID       | Prioridade | Aceite                                                                                                | Evidência esperada                                                                                        |
+| -------- | ---------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| AOTP-005 | P1         | RF08–09. Pergunta ambígua pede cidade, mudança de rota preserva contexto da aba.                      | Integração de intenções e E2E bilíngue com pergunta fora do escopo.                                       |
+| AOTP-006 | P1         | RF15. Exibir duas cidades com fusos diferentes e preservar resultado válido se outra consulta falhar. | Testes de normalização e E2E parcial.                                                                     |
+| AOTP-007 | P1         | RF16. Validar ordem de datas, período parcial e ausência total de cobertura.                          | Unitários de intervalos e E2E de checklist salvo mediante escolha.                                        |
+| AOTP-008 | P1         | RF17–18. Indicar natureza dos avisos e copiar quando compartilhamento nativo faltar.                  | Testar limiares documentados, cancelamento e conteúdo compartilhado.                                      |
+| AOTP-009 | P2         | RF19–20, RNF01–12. Revisar UI, dados, segurança, desempenho e resiliência.                            | Relatório por navegador, axe, teclado, leitor de tela, Lighthouse, testes de falha e auditoria do bundle. |
+| AOTP-010 | P2         | Revalidar RF01–20 e RNF01–12. Confirmar licenças, custos e documentação.                              | Checklist de release, instalação limpa e suíte completa. Não publicar.                                    |
 
 ## Concluídas
+
+- AOTP-004 — RF07 e RNF04–06. Vestuário com IA opcional, regras locais e medição bilíngue no Workers Free. [Evidências](PROJECT_STATUS.md).
+
+- AOTP-003 — RF12–13 e RNF12. Cenários solares e meteorológicos com controle de movimento. [Evidências](PROJECT_STATUS.md).
 
 - AOTP-002 — RF04–06, RF14, RF19 e RNF10. Previsão e indicadores por cidade, histórico e preferências locais. [Evidências](PROJECT_STATUS.md).
 

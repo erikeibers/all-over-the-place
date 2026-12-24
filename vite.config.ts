@@ -5,8 +5,27 @@ import { defineConfig } from 'vite'
 
 export default defineConfig(({ mode }) => {
   const pages = mode === 'pages'
+  const ai = mode === 'ai'
   return {
-    plugins: [react(), tailwindcss(), !pages && cloudflare()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      !pages &&
+        cloudflare({
+          config: ai
+            ? {
+                ai: { binding: 'AI', remote: true },
+                ratelimits: [
+                  {
+                    name: 'OUTFIT_LIMIT',
+                    namespace_id: '1001',
+                    simple: { limit: 6, period: 60 },
+                  },
+                ],
+              }
+            : undefined,
+        }),
+    ],
     base: pages ? '/all-over-the-place/' : '/',
     build: pages ? { outDir: 'dist/pages' } : {},
   }

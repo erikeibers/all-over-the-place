@@ -34,6 +34,7 @@ const forecast = z.object({
     is_day: z.union([z.literal(0), z.literal(1)]),
     relative_humidity_2m: metric,
     wind_speed_10m: metric,
+    wind_direction_10m: metric,
     pressure_msl: metric,
     uv_index: metric,
   }),
@@ -91,7 +92,7 @@ export async function conditions(place: City, signal: AbortSignal) {
     timeformat: 'unixtime',
     forecast_days: '8',
     current:
-      'temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,pressure_msl,uv_index',
+      'temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index',
     hourly: 'temperature_2m,weather_code,is_day,precipitation_probability',
     daily:
       'temperature_2m_min,temperature_2m_max,weather_code,precipitation_probability_max,sunrise,sunset',

@@ -1,6 +1,8 @@
 # Direção visual · All Over the Place
 
-AOTP-001 estabelece a entrada com Plus Jakarta Sans servida localmente, ícones Lucide, controles translúcidos e paisagem vetorial em camadas. Os tokens em src/index.css distinguem céu, superfície, texto, ação, borda e relevo. A variante clara usa o pôr do sol, a escura usa o céu noturno e a automática acompanha o sistema. Nuvens podem ser pausadas. Com movimento reduzido, o cenário fica estático. As variações meteorológicas ficam para AOTP-003.
+AOTP-001 estabelece a entrada com Plus Jakarta Sans servida localmente, ícones Lucide, controles translúcidos e paisagem vetorial em camadas. Os tokens em src/index.css distinguem céu, superfície, texto, ação, borda e relevo. A variante clara usa o pôr do sol, a escura usa o céu noturno e a automática acompanha o sistema. Nuvens podem ser pausadas. Com movimento reduzido, o cenário fica estático. Na AOTP-003, o dashboard usa gradientes de amanhecer, dia, entardecer e noite independentes do tema dos controles.
+
+O cenário mostra sol ou lua quando há céu aberto, camadas de nuvens, névoa e precipitação conforme o código meteorológico. As partículas são ilustrativas. O cartão mantém a condição por escrito. Ao fechar a previsão, a paisagem volta a seguir o tema da página inicial.
 
 - Pesquisa centralizada sobre cenário vetorial. Dashboard com previsão em primeiro plano, recomendação e indicadores em superfícies translúcidas. Em telas pequenas usar coluna única. O chat flutuante não deve cobrir conteúdo ou controles.
 - Definir tokens semânticos para fundo, superfície, borda, texto principal, secundário, ação, foco, aviso e erro. Temas claro, escuro e automático independem do cenário. Usar fundo sólido quando o desfoque não estiver disponível.

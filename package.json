@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:ai": "vite --mode ai",
+    "build:ai": "tsc -b && vite build --mode ai",
     "build": "tsc -b && vite build",
     "build:pages": "tsc -b && vite build --mode pages",
     "lint": "eslint . --max-warnings 0",

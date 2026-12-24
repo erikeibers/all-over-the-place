@@ -1,0 +1,217 @@
+/* A paisagem usa o horário do destino. As superfícies continuam seguindo o tema da interface. */
+.landscape[data-phase] {
+  --zenith: #124678;
+  --middle: #4aa5d8;
+  --horizon: #f5e8bf;
+  --cloud: #fff8;
+  --cloud-light: #fff;
+  --cloud-base: #bbdfef;
+  --sun: #ffe094;
+  --birds: #27456c;
+  --ridge0: #79acc3;
+  --ridge1: #598ba5;
+  --ridge2: #326982;
+  --ridge3: #22536d;
+  --ridge4: #15374e;
+  --forest: #0e253f;
+  background: linear-gradient(
+    var(--zenith),
+    var(--middle) 44%,
+    var(--horizon) 76%
+  );
+}
+.landscape[data-phase='dawn'] {
+  --zenith: #37336e;
+  --middle: #e494ae;
+  --horizon: #ffe6ab;
+  --cloud-light: #ffe7cb;
+  --cloud-base: #eaa7b6;
+  --ridge0: #c290a3;
+  --ridge1: #a17297;
+  --ridge2: #715985;
+  --ridge3: #4d4775;
+  --ridge4: #2a3558;
+}
+.landscape[data-phase='dusk'] {
+  --zenith: #252357;
+  --middle: #c56591;
+  --horizon: #ffb566;
+  --cloud-light: #ffbd89;
+  --cloud-base: #ad5c85;
+  --ridge0: #c56e79;
+  --ridge1: #a45b76;
+  --ridge2: #794d78;
+  --ridge3: #473b65;
+  --ridge4: #2a2b53;
+}
+.landscape[data-phase='night'] {
+  --zenith: #080d28;
+  --middle: #223770;
+  --horizon: #697db7;
+  --cloud: #b5bfff29;
+  --cloud-light: #6174a6;
+  --cloud-base: #293962;
+  --ridge0: #444d82;
+  --ridge1: #353e70;
+  --ridge2: #232e5b;
+  --ridge3: #192546;
+  --ridge4: #0f1933;
+  --forest: #080e22;
+}
+.landscape:is(
+  [data-sky='cloudy'],
+  [data-sky='drizzle'],
+  [data-sky='rain'],
+  [data-sky='freezing'],
+  [data-sky='storm'],
+  [data-sky='fog'],
+  [data-sky='snow']
+) {
+  --cloud-light: color-mix(in srgb, var(--middle) 35%, #d2ddea);
+  --cloud-base: color-mix(in srgb, var(--zenith) 60%, #788599);
+  filter: saturate(0.55);
+}
+.landscape:is(
+  [data-sky='rain'],
+  [data-sky='freezing'],
+  [data-sky='drizzle'],
+  [data-sky='storm']
+) {
+  background: linear-gradient(
+    color-mix(in srgb, var(--zenith), #20293e 65%),
+    color-mix(in srgb, var(--middle), #525e73 75%),
+    var(--horizon)
+  );
+}
+.landscape[data-sky='storm'] {
+  filter: saturate(0.52) brightness(0.68);
+}
+.landscape[data-sky='snow'] {
+  --ridge0: color-mix(in srgb, var(--middle), white 60%);
+  --ridge1: color-mix(in srgb, var(--middle), white 40%);
+  --ridge2: color-mix(in srgb, var(--middle), white 20%);
+}
+.landscape[data-phase] .orb {
+  width: clamp(60px, 7.8vw, 118px);
+  top: clamp(120px, 18vh, 190px);
+  left: 17%;
+  animation: breathe 8s ease-in-out infinite alternate;
+}
+.landscape[data-phase='dusk'] .orb {
+  left: 91%;
+  top: 29%;
+}
+.landscape[data-phase='dawn'] .orb {
+  left: 9%;
+  top: 29%;
+}
+.landscape[data-phase='night'] .orb {
+  left: 79%;
+  width: clamp(50px, 6vw, 90px);
+  background:
+    radial-gradient(circle at 32% 38%, #d7e2f4 0 7%, transparent 8%),
+    radial-gradient(circle at 57% 70%, #cad8ee 0 12%, transparent 13%),
+    linear-gradient(125deg, #fffef1 28%, #bccff1);
+  box-shadow:
+    0 0 30px 10px #bad7ff47,
+    0 0 80px 38px #87abff24;
+}
+.landscape .particles,
+.landscape .mist {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landscape .mist {
+  inset: 0 -25%;
+  width: 150%;
+  background:
+    radial-gradient(ellipse 50% 12% at 60% 69%, #e0ecfda8, transparent),
+    radial-gradient(ellipse 54% 14% at 26% 51%, #c6d8edc9, transparent),
+    linear-gradient(
+      transparent 8%,
+      #c9dff250 46%,
+      #c9dff283 76%,
+      transparent 99%
+    );
+  animation: mist 19s ease-in-out infinite alternate;
+}
+.cloud-far {
+  opacity: 0.64;
+  animation: drift 43s ease-in-out infinite alternate-reverse;
+}
+.cloud-near {
+  opacity: 0.86;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+[data-sky='storm'] .cloud-near {
+  animation-duration: 10s;
+}
+@keyframes mist {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(12%);
+  }
+}
+@keyframes breathe {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.055;
+  }
+}
+.page .landscape[data-stopped='true'] * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .landscape[data-stopped] * {
+    animation: none;
+  }
+}
+.page:has(.landscape[data-phase]) header {
+  background: linear-gradient(#0b183955, transparent);
+}
+.page:has(.landscape[data-phase]) h1 {
+  text-shadow:
+    0 2px 8px #0b194dbb,
+    0 0 24px #0b194dba;
+}
+.page:has(.landscape[data-phase]) :is(.bar, .history-trigger) {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+}
+@media (max-width: 900px) {
+  main:has(.dashboard) h1 {
+    font-size: clamp(24px, 4vw, 32px);
+  }
+  .landscape[data-phase] .orb {
+    top: 134px;
+    left: 11%;
+    width: 56px;
+  }
+  .landscape[data-phase='night'] .orb,
+  .landscape[data-phase='dusk'] .orb {
+    left: 90%;
+  }
+}
+@media (max-width: 600px) {
+  .landscape[data-phase] .sky {
+    width: 155%;
+    left: -22%;
+  }
+  .page:has(.landscape[data-phase]) main {
+    padding-top: 46px;
+  }
+  .landscape[data-phase] .orb {
+    top: 100px;
+    left: 14%;
+    width: 50px;
+  }
+  .landscape[data-phase='night'] .orb,
+  .landscape[data-phase='dusk'] .orb {
+    left: 84%;
+  }
+}

@@ -17,11 +17,16 @@ import { localDays, dayKey } from './time'
 import { Retry } from '../Retry'
 import Sky from './Sky'
 import Outlook from './Outlook'
+import Landscape from '../../Landscape'
+import { sceneFor } from '../atmosphere/scene'
+import OutfitCard from '../outfit/OutfitCard'
 
 export default function Result({
+  paused,
   city,
   close,
 }: {
+  paused: boolean
   city: City
   close: () => void
 }) {
@@ -108,6 +113,10 @@ export default function Result({
   const temp = (value: number) => Math.round(value).toLocaleString(lang) + '°C'
   return (
     <article className="dashboard">
+      <Landscape
+        paused={paused}
+        scene={data && sceneFor(data, now, solarIndex)}
+      />
       <div className="summary">
         <div className="glass result" aria-live="polite">
           <button className="close" aria-label={t('close')} onClick={close}>
@@ -188,6 +197,7 @@ export default function Result({
           </dl>
         )}
       </div>
+      {data && <OutfitCard data={data} now={now} />}
       {data && <Outlook data={data} now={now} />}
     </article>
   )

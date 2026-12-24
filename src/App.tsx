@@ -4,7 +4,6 @@ import { Globe2, Sun, Moon, Monitor, Pause, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import './i18n'
 import Search from './features/Search'
-import Landscape from './Landscape'
 import {
   defaults,
   erase,
@@ -45,7 +44,6 @@ export default function App() {
   return (
     <QueryClientProvider client={client}>
       <div className="page" data-theme={theme} data-paused={paused}>
-        <Landscape />
         <header>
           <svg
             width="58"
@@ -97,6 +95,7 @@ export default function App() {
             <h1>All Over the Place</h1>
             <p className="subtitle">{t('subtitle')}</p>
             <Search
+              paused={paused}
               onStorageError={() => setStorageError(true)}
               clear={() => {
                 setStorageError(!erase())

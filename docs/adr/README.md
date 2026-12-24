@@ -14,7 +14,11 @@ Aceitas em 24/12/2026 para a versão 1.0. A aprovação do desenho não comprova
 
 ## ADR-008 · prévia estática autorizada em 24/12/2026
 
-O GitHub Pages entrega a AOTP-001 pelo caminho do repositório. O fluxo manual da main verifica o projeto antes da publicação. Não há servidor, segredos ou migração. Preservamos a compilação Cloudflare para as funções de IA planejadas em ADR-004. Antes de adicionar rotas profundas, revisar suporte a recarga direta no Pages. [Operação e recuperação](../../README.md).
+O GitHub Pages mantém a prévia AOTP-002 pelo caminho do repositório. O fluxo manual da main verifica o projeto antes da publicação. Não há servidor, segredos ou migração. Preservamos a compilação Cloudflare para as funções de IA planejadas em ADR-004. Antes de adicionar rotas profundas, revisar suporte a recarga direta no Pages. [Operação e recuperação](../../README.md).
+
+## ADR-009 · Cloudflare Workers com Static Assets em 24/12/2026
+
+A partir da AOTP-004, a publicação principal reúne frontend e API no mesmo Worker. Evita configurar CORS entre hospedagens e permite versionar ambos juntos. A implantação manual depende da conta Workers Free e do build em modo ai. A ADR-008 continua válida para a prévia estática anterior. O localStorage é separado por origem. [Procedimento e recuperação](../../README.md).
 
 ## Limites financeiros
 
@@ -23,5 +27,7 @@ Referências de 24/12/2026. Meta de R$ 0/mês fixo e variável dentro das cotas.
 - [Workers Free](https://www.cloudflare.com/products/workers/) — 100 mil requisições por dia.
 - [Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) — 10 mil neurônios por dia. Selecionar apenas modelos gratuitos. Neurônios por resposta variam com modelo e tokens.
 - [Open-Meteo](https://open-meteo.com/en/pricing) — 600 chamadas/min, 5 mil/h, 10 mil/dia e 300 mil/mês. Confirmar [uso não comercial](https://open-meteo.com/en/terms) antes da publicação. Se incompatível, trocar provedor ou manter local.
+
+Aplicação das ADR-004, ADR-005 e ADR-008 na AOTP-004 — [Llama 3.3 70B Instruct FP8 Fast](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) em modo JSON no Worker opcional, com atribuição Built with Llama. O Pages mantém as regras locais. Antes de disponibilizar o Worker ao público, revalidar [licença](https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/LICENSE), [tratamento de dados](https://developers.cloudflare.com/workers-ai/platform/data-usage/) e [medições](../PROJECT_STATUS.md).
 
 Ao atingir limites, interromper chamadas, explicar indisponibilidade e preservar opções locais. Reavaliar se mudarem licença, volume ou custo.

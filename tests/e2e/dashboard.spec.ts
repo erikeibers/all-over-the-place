@@ -77,7 +77,11 @@ test('dashboard preserva previsão sem ar, muda de cidade e gerencia dados após
   page,
 }) => {
   await setup(page)
+  const fallback = page.waitForResponse('**/api/advice')
   await choose(page, 'São Paulo')
+  expect((await fallback).status()).toBe(503)
+  await expect(page.locator('.outfit')).toContainText('Blusa térmica')
+  await expect(page.locator('.outfit')).toContainText('Sugestão local')
   await expect(page.locator('.hours li').first()).toContainText('00:00')
   await expect(page.locator('.hours li').first()).toContainText('0%')
   await expect(page.locator('.days li')).toHaveCount(7)
@@ -88,6 +92,8 @@ test('dashboard preserva previsão sem ar, muda de cidade e gerencia dados após
     page.getByRole('button', { name: 'Recarregar qualidade do ar' }),
   ).toBeVisible()
   await choose(page, 'Santos')
+  await expect(page.locator('.outfit')).toContainText('Camiseta')
+  await expect(page.locator('.outfit')).not.toContainText('Blusa térmica')
   await expect(page.locator('.degrees')).toContainText('22°C')
   await expect(page.locator('.days li').first()).toContainText('27°')
   for (const width of [1440, 768, 320]) {
@@ -118,6 +124,43 @@ test('dashboard preserva previsão sem ar, muda de cidade e gerencia dados após
       Object.keys(localStorage).filter((key) => key.startsWith('aotp:')),
     ),
   ).toEqual([])
+})
+test('recomendação usa apenas clima e mantém a previsão quando a cota acaba', async ({
+  page,
+}) => {
+  await setup(page)
+  const requests: unknown[] = []
+  await page.route('**/api/advice', (route) => {
+    const body = route.request().postDataJSON()
+    requests.push(body)
+    if (body.language === 'en') return route.fulfill({ status: 429 })
+    return route.fulfill({
+      json: {
+        items: ['linen', 'trousers', 'sneakers'],
+        text: 'Uma camisa de linho é leve e confortável.',
+      },
+    })
+  })
+  await choose(page, 'Santos')
+  const advice = page.locator('.outfit')
+  await expect(advice).toContainText('Sugestão da IA')
+  await expect(advice).toContainText('Camisa de linho')
+  expect(requests[0]).toEqual({
+    purpose: 'outfit',
+    language: 'pt-BR',
+    feels: 22,
+    wind: 0,
+    uv: 0,
+    sky: 'dry',
+    rainChance: 0,
+  })
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await expect(advice).toContainText('Local suggestion')
+  await expect(advice).toContainText('T-shirt')
+  await expect(page.locator('.hours li')).toHaveCount(24)
+  await page.getByRole('button', { name: /Mudar para/ }).click()
+  await expect(advice).toContainText('Camisa de linho')
+  expect(requests).toHaveLength(2)
 })
 test('histórico continua na memória quando o navegador bloqueia localStorage', async ({
   page,

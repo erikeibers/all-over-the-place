@@ -1,5 +1,17 @@
 # Changelog
 
+## Prévia AOTP-004 na Cloudflare
+
+### 24/12/2026 · AOTP-004
+
+- Cartão de vestuário em português e inglês com peças, ícones e justificativa conforme o clima.
+- Integração opcional com Workers AI. Recomendações locais continuam visíveis em falhas, cota excedida e hospedagem estática.
+
+### 24/12/2026 · AOTP-003
+
+- O dashboard adapta o céu ao clima e aos horários solares da cidade consultada.
+- Chuva, neve, estrelas, nuvens e névoa respeitam a pausa manual, a visibilidade da aba e a redução de movimento do sistema.
+
 ## Prévia AOTP-002 no GitHub Pages
 
 ### 24/12/2026 · AOTP-002

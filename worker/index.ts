@@ -1,5 +1,98 @@
+import { outfitRequest } from '../shared/outfit'
+import { extract, model, prompt } from './model'
+
+type Bindings = { AI?: Pick<Ai, 'run'>; OUTFIT_LIMIT?: RateLimit }
+const maxBytes = 1024
+const timeoutMs = 15000
+
+function reply(status: number, code: string) {
+  return Response.json(
+    { code },
+    { status, headers: { 'Cache-Control': 'no-store' } },
+  )
+}
+
+async function readBrief(request: Request) {
+  if (Number(request.headers.get('content-length')) > maxBytes)
+    return reply(413, 'TOO_LARGE')
+  const stream = request.body?.getReader()
+  if (!stream) return reply(400, 'INVALID')
+  const bytes = new Uint8Array(maxBytes)
+  let size = 0
+  try {
+    while (true) {
+      const { value, done } = await stream.read()
+      if (done) break
+      if (size + value.length > maxBytes) {
+        void stream.cancel()
+        return reply(413, 'TOO_LARGE')
+      }
+      bytes.set(value, size)
+      size += value.length
+    }
+    const parsed = outfitRequest.safeParse(
+      JSON.parse(new TextDecoder().decode(bytes.subarray(0, size))),
+    )
+    return parsed.success ? parsed.data : reply(400, 'INVALID')
+  } catch {
+    return reply(400, 'INVALID')
+  }
+}
+
+async function advice(request: Request, env: Bindings) {
+  if (request.method !== 'POST') return reply(405, 'METHOD')
+  if (request.headers.get('origin') !== new URL(request.url).origin)
+    return reply(403, 'ORIGIN')
+  if (
+    request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !==
+    'application/json'
+  )
+    return reply(415, 'FORMAT')
+  const brief = await readBrief(request)
+  if (brief instanceof Response) return brief
+  if (!env.AI || !env.OUTFIT_LIMIT) return reply(503, 'UNAVAILABLE')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = Symbol('timeout')
+  try {
+    const limit = await env.OUTFIT_LIMIT.limit({ key: 'outfit' })
+    if (!limit.success) return reply(429, 'LIMIT')
+    const output = await Promise.race([
+      env.AI.run(model, prompt(brief)),
+      new Promise<typeof timeout>((resolve) => {
+        timer = setTimeout(() => resolve(timeout), timeoutMs)
+      }),
+    ])
+    if (output === timeout) return reply(504, 'TIMEOUT')
+    const outfit = extract(output, brief)
+    return outfit
+      ? Response.json(outfit, { headers: { 'Cache-Control': 'no-store' } })
+      : reply(502, 'INVALID_OUTPUT')
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (('status' in error && error.status === 429) ||
+        /quota|rate limit|neurons|429/i.test(error.message))
+    )
+      return reply(429, 'LIMIT')
+    return reply(503, 'UNAVAILABLE')
+  } finally {
+    if (timer !== undefined) clearTimeout(timer)
+  }
+}
+
 export default {
-  fetch() {
-    return Response.json({ code: 'NOT_FOUND' }, { status: 404 })
+  async fetch(request: Request, env: Bindings) {
+    if (new URL(request.url).pathname !== '/api/advice')
+      return reply(404, 'NOT_FOUND')
+    const start = Date.now()
+    const response = await advice(request, env)
+    console.info(
+      JSON.stringify({
+        event: 'outfit',
+        status: response.status,
+        ms: Date.now() - start,
+      }),
+    )
+    return response
   },
-} satisfies ExportedHandler
+} satisfies ExportedHandler<Bindings>

@@ -1,7 +1,48 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import type { Garment } from '../shared/outfit'
 
 const pt = {
+  wear: 'O que vestir agora',
+  aiOutfit: 'Sugestão da IA · Built with Llama',
+  localOutfit: 'Sugestão local',
+  snowTip:
+    'Com neve, prefira um casaco impermeável e botas que mantenham os pés secos.',
+  rainTip:
+    'A chuva pede uma camada impermeável e calçados que mantenham os pés secos.',
+  possibleRain:
+    'Há chance de chuva nas próximas horas. Leve proteção para não se molhar.',
+  coldTip: 'A sensação de frio é intensa. Vista camadas e proteja o pescoço.',
+  windTip:
+    'O vento está forte. Uma camada externa ajuda a bloquear as rajadas.',
+  coolTip: 'Está fresco. Combine camadas que você possa tirar se esquentar.',
+  sunTip: 'Prefira tecidos leves e proteja o rosto do sol.',
+  hotTip: 'O calor pede roupas leves, soltas e de tecido respirável.',
+  mildTip:
+    'A sensação térmica está agradável. Uma camada leve combina com esse tempo.',
+  pieces: {
+    tee: 'Camiseta',
+    scarf: 'Cachecol',
+    linen: 'Camisa de linho',
+    longSleeve: 'Manga longa',
+    knit: 'Suéter',
+    thermal: 'Blusa térmica',
+    trousers: 'Calça',
+    jeans: 'Calça jeans',
+    shorts: 'Bermuda',
+    lightPants: 'Calça leve',
+    lined: 'Calça forrada',
+    jacket: 'Corta-vento',
+    cardigan: 'Cardigã',
+    coat: 'Casaco impermeável',
+    parka: 'Parka impermeável',
+    raincoat: 'Capa de chuva',
+    boots: 'Botas impermeáveis',
+    sneakers: 'Tênis',
+    sandals: 'Sandálias',
+    umbrella: 'Guarda-chuva',
+    hat: 'Chapéu e óculos',
+  } satisfies Record<Garment, string>,
   history: 'Histórico de pesquisas',
   noHistory: 'Nenhuma cidade recente.',
   dismiss: 'Fechar histórico',
@@ -65,7 +106,46 @@ const pt = {
   storm: 'Trovoadas',
   unknown: 'Condição indisponível',
 }
-const en: Record<keyof typeof pt, string> = {
+const en: typeof pt = {
+  wear: 'What to wear now',
+  aiOutfit: 'AI suggestion · Built with Llama',
+  localOutfit: 'Local suggestion',
+  snowTip:
+    'For snow, choose a waterproof coat and boots to keep your feet dry.',
+  rainTip:
+    'Rain calls for a waterproof layer and shoes that keep your feet dry.',
+  possibleRain:
+    'Rain is possible in the next few hours. Bring a waterproof layer.',
+  coldTip: 'It feels very cold. Dress in layers and keep your neck warm.',
+  windTip: 'Strong winds call for an outer layer to block the gusts.',
+  coolTip: 'It feels cool. Wear layers you can take off if it warms up.',
+  sunTip:
+    'The UV index calls for sun protection. Wear light fabrics and shade your face.',
+  hotTip: 'In this heat, choose loose clothing made of breathable fabrics.',
+  mildTip: 'It feels mild. A lightweight layer works well in these conditions.',
+  pieces: {
+    tee: 'T-shirt',
+    scarf: 'Scarf',
+    linen: 'Linen shirt',
+    longSleeve: 'Long sleeves',
+    knit: 'Sweater',
+    thermal: 'Thermal top',
+    trousers: 'Trousers',
+    jeans: 'Jeans',
+    shorts: 'Shorts',
+    lightPants: 'Light trousers',
+    lined: 'Lined trousers',
+    jacket: 'Windbreaker',
+    cardigan: 'Cardigan',
+    coat: 'Waterproof coat',
+    parka: 'Waterproof parka',
+    raincoat: 'Raincoat',
+    boots: 'Waterproof boots',
+    sneakers: 'Sneakers',
+    sandals: 'Sandals',
+    umbrella: 'Umbrella',
+    hat: 'Hat and sunglasses',
+  },
   history: 'Search history',
   noHistory: 'No recent cities.',
   dismiss: 'Close history',

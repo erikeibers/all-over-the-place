@@ -1,6 +1,26 @@
 # Estado do projeto
 
-24/12/2026 · Fase 03 concluída · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+24/12/2026 · Fase 05 concluída · [AOTP-004 na Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) com AOTP-003 · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+
+## Publicação da AOTP-004 · 24/12/2026
+
+Primeira publicação manual autorizada no Workers Free, conforme [ADR-009](adr/README.md). Versão c0263b13-e2e8-4278-856b-01f13437c836 ativa para 100% do tráfego. Build local sobre fd50373 com as alterações de AOTP-003 e AOTP-004 antes do commit de sincronização com o GitHub. Worker SHA-256 08F63DC18218A1D35BD54B71801A3E29731AC6713D9F095C8FD5217FADFA34C9. Cliente index-DYom99p8.js. O deploy não alterou o Pages. O campo Website do GitHub e o README apontam para a Cloudflare.
+
+Simulação aprovada com AI e OUTFIT_LIMIT. HTTPS inicialmente falhou e depois retornou 200 sem republicação. Chromium em 390 px confirmou a versão esperada, consulta a São Paulo, qualidade do ar, 24 horários e sete dias. GET /api/advice retornou 405 conforme esperado. POST retornou 200 via binding real com cinco sugestões e justificativa em português. Sem coleta de métricas históricas ou logs remotos. [Recuperação e operação](../README.md).
+
+## AOTP-004 · vestuário
+
+- RF07 — cartão bilíngue com texto, ícones e origem da sugestão. Verificados frio, calor, vento, neve, chuva provável e UV. Consulta real no build estático do Pages em 1320 e 320 px, sem chamada de IA.
+- RNF04 e RNF06 — validados esquema, limite de 1024 bytes, origem, dados extras, resposta inválida, tempo excedido, 429 e 503. Sem localização ou histórico no corpo da inferência. Regras locais disponíveis desde a primeira renderização.
+- RNF05 — Workers Free confirmado pelo titular. Duas consultas com o handler local, adaptador REST real da Cloudflare e limitador simulado. Llama 3.3 70B Instruct FP8 Fast retornou HTTP 200 e peças válidas nos dois idiomas. Em português, sensação de 27 °C e tempo seco, 159 tokens de entrada e 36 de saída em 2550 ms. Em inglês, 17 °C e 80% de chance de chuva, 161 e 34 em 1240 ms. Estimativa de 11,61 e 11,26 neurônios pelas [tarifas](https://developers.cloudflare.com/workers-ai/platform/pricing/) de 26668 e 204805 neurônios por milhão de tokens de entrada e saída. Sem leitura do painel de cobrança.
+- Aprovados npm run check (36 Vitest e 33 Playwright nos três navegadores), build:pages e build:ai. Corrigida a exportação numérica que impedia o runtime local de iniciar. Sem nova dependência do projeto. Sem migração de dados. Não executados leitor de tela manual e CI remota. Validação pública registrada acima. Ver [arquitetura](ARCHITECTURE.md) e ADR-004, ADR-005 e ADR-008.
+
+## AOTP-003 · cenários dinâmicos
+
+- RF12 — consulta real a São Paulo em Chromium com cenário diurno e poucas nuvens. Simulações verificaram transição entre amanhecer e dia, entardecer, noite, troca de cidade, tema independente e retorno à entrada. Testes unitários cobrem ausência de horários solares e mudanças de vento.
+- RF13 — SVG e CSS para cenário, Canvas 2D para chuva, neve e estrelas. Revisão visual local em 320, 390, 768, 1024, 1280 e 1440 px. Capturas em test-results durante o Playwright, sem comparação automática com imagens de referência.
+- RNF12 — corrigida a prioridade da regra CSS que mantinha o sol animado no primeiro teste de movimento reduzido. Verificadas pausa e retomada, alteração da preferência durante a consulta e visibilidade de aba simulada.
+- Aprovados npm run check e npm run build:pages com 23 testes Vitest e 30 Playwright em Chromium, Firefox e WebKit. Sem falhas pendentes. Sem dependências novas. Não executados nesta etapa — leitor de tela manual, medição em dispositivos físicos, CI remota e deploy.
 
 ## AOTP-002 · dashboard e histórico local
 
@@ -33,4 +53,4 @@ Opção A aprovada. Repositório público em [erikeibers/all-over-the-place](htt
 
 ## Próxima ação
 
-Sem bloqueio conhecido. Após autorização, executar [AOTP-003](BACKLOG.md) com $implementar, fase 04 do [roadmap](ROADMAP.md). Revalidar planos gratuitos, licença de portfólio, atribuições e modelo antes da ativação externa. Não publicar sem autorização.
+Sem bloqueio conhecido. Após autorização, executar [AOTP-005](BACKLOG.md) com $implementar, fase 06 do [roadmap](ROADMAP.md). Revalidar planos gratuitos, licença de portfólio, atribuições e modelo antes da ativação externa. Não publicar sem autorização.

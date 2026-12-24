@@ -4,14 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, MapPin, Search as Lens, X } from 'lucide-react'
 import { search, type City } from './weather/api'
 import Result from './weather/Result'
+import Landscape from '../Landscape'
 import { Retry } from './Retry'
 import History from './History'
 import { readHistory, remember, save } from './localData'
 
 export default function Search({
+  paused,
   clear,
   onStorageError,
 }: {
+  paused: boolean
   clear: () => void
   onStorageError: () => void
 }) {
@@ -61,6 +64,7 @@ export default function Search({
   }
   return (
     <div className="search">
+      {(open || !city) && <Landscape paused={paused} />}
       <div className="search-row">
         <div
           onBlur={(e) => {
@@ -200,6 +204,7 @@ export default function Search({
       </div>
       {!open && city && (
         <Result
+          paused={paused}
           key={city.id}
           city={city}
           close={() => {
