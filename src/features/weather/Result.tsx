@@ -3,19 +3,20 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   Sun,
-  Moon,
-  Cloud,
-  CloudRain,
-  CloudSnow,
-  CloudLightning,
-  CloudFog,
-  CloudSun,
-  CloudMoon,
   X,
-  Thermometer,
+  Droplets,
+  Wind,
+  Gauge,
+  Sunrise,
+  Sunset,
+  Leaf,
+  RotateCw,
 } from 'lucide-react'
-import { condition, conditions, type City } from './api'
+import { condition, conditions, airQuality, type City } from './api'
+import { localDays, dayKey } from './time'
 import { Retry } from '../Retry'
+import Sky from './Sky'
+import Outlook from './Outlook'
 
 export default function Result({
   city,
@@ -30,67 +31,164 @@ export default function Result({
     const timer = setInterval(() => setNow(Date.now()), 10000)
     return () => clearInterval(timer)
   }, [])
+  const key = [city.id, city.latitude, city.longitude]
   const query = useQuery({
-    queryKey: ['current', city.id],
+    queryKey: ['current', ...key],
     queryFn: ({ signal }) => conditions(city, signal),
     refetchInterval: 600000,
   })
-  const current = query.data?.current
-  const sky = condition(current?.weather_code ?? -1)
-  const day = current?.is_day
-  const Icon = {
-    clear: day ? Sun : Moon,
-    mostlyClear: day ? CloudSun : CloudMoon,
-    partial: day ? CloudSun : CloudMoon,
-    cloudy: Cloud,
-    fog: CloudFog,
-    storm: CloudLightning,
-    rain: CloudRain,
-    drizzle: CloudRain,
-    freezing: CloudRain,
-    snow: CloudSnow,
-    unknown: Thermometer,
-  }[sky]
+  const air = useQuery({
+    queryKey: ['air', ...key],
+    queryFn: ({ signal }) => airQuality(city, signal),
+    refetchInterval: 1800000,
+  })
+  const data = query.data
   const lang = i18n.language
   const country =
     city.country_code && /^[A-Z]{2}$/.test(city.country_code)
       ? new Intl.DisplayNames(lang, { type: 'region' }).of(city.country_code)
       : city.country
+  const clock = new Intl.DateTimeFormat(lang, {
+    timeZone: data?.timezone,
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const number = (value?: number | null, unit = '') =>
+    value == null
+      ? '—'
+      : value.toLocaleString(lang, { maximumFractionDigits: 1 }) + unit
+  const current = data?.current
+  const today = data && localDays(data.daily?.time ?? [], now, data.timezone)[0]
+  const solarIndex =
+    data &&
+    today &&
+    dayKey(today.date, data.timezone) === dayKey(now, data.timezone)
+      ? today.index
+      : -1
+  function sunTime(value?: number | null) {
+    return value == null || value <= 0 ? '—' : clock.format(value * 1000)
+  }
+  const metrics = [
+    {
+      title: 'humidity',
+      icon: Droplets,
+      value: number(current?.relative_humidity_2m, '%'),
+    },
+    {
+      title: 'wind',
+      icon: Wind,
+      value: number(current?.wind_speed_10m, ' km/h'),
+    },
+    {
+      title: 'pressure',
+      icon: Gauge,
+      value: number(current?.pressure_msl, ' hPa'),
+    },
+    { title: 'uv', icon: Sun, value: number(current?.uv_index) },
+    {
+      title: 'sunrise',
+      icon: Sunrise,
+      value: sunTime(data?.daily?.sunrise?.[solarIndex]),
+    },
+    {
+      title: 'sunset',
+      icon: Sunset,
+      value: sunTime(data?.daily?.sunset?.[solarIndex]),
+    },
+    {
+      title: 'air',
+      icon: Leaf,
+      value: air.isPending
+        ? '…'
+        : air.isError
+          ? '—'
+          : number(air.data, ' US AQI'),
+    },
+  ]
   const temp = (value: number) => Math.round(value).toLocaleString(lang) + '°C'
   return (
-    <article className="glass result" aria-live="polite">
-      <button className="close" aria-label={t('close')} onClick={close}>
-        <X size={20} />
-      </button>
-      <h2>{city.name}</h2>
-      <small>{[city.admin1, country].filter(Boolean).join(', ')}</small>
-      {query.isFetching && !current ? (
-        <p role="status">{t('loading')}</p>
-      ) : query.isError ? (
-        <Retry retry={() => void query.refetch()} />
-      ) : (
-        query.data &&
-        current && (
-          <>
-            <div className="degrees">
-              <Icon size={48} strokeWidth={1.5} />
-              {temp(current.temperature_2m)}
+    <article className="dashboard">
+      <div className="summary">
+        <div className="glass result" aria-live="polite">
+          <button className="close" aria-label={t('close')} onClick={close}>
+            <X size={20} />
+          </button>
+          <h2>{city.name}</h2>
+          <small>{[city.admin1, country].filter(Boolean).join(', ')}</small>
+          {!data || !current ? (
+            query.isError ? (
+              <Retry retry={() => void query.refetch()} />
+            ) : (
+              <p role="status">{t('loading')}</p>
+            )
+          ) : (
+            <>
+              <div className="degrees">
+                <Sky
+                  code={current.weather_code}
+                  day={current.is_day}
+                  size={52}
+                />
+                {temp(current.temperature_2m)}
+              </div>
+              <strong>{t(condition(current.weather_code))}</strong>
+              <p>
+                {t('feels')} {temp(current.apparent_temperature)}
+              </p>
+              <p>
+                {t('local')} · {clock.format(now)}
+              </p>
+              {query.isError && (
+                <p>
+                  {t('stale')} {clock.format(query.dataUpdatedAt)}{' '}
+                  <button onClick={() => void query.refetch()}>
+                    {t('retry')}
+                  </button>
+                </p>
+              )}
+            </>
+          )}
+        </div>
+        {data && (
+          <dl className="glass metrics">
+            {metrics.map(({ title, icon: Icon, value }) => (
+              <div key={title} className={title === 'air' ? 'air' : undefined}>
+                <dt>
+                  <Icon size={17} />
+                  {t(title)}
+                </dt>
+                <dd>
+                  {value === '—' ? (
+                    <span aria-label={t('missing')} role="img">
+                      —
+                    </span>
+                  ) : (
+                    value
+                  )}
+                  {title === 'air' && air.isError && (
+                    <button
+                      aria-label={t('airRetry')}
+                      onClick={() => void air.refetch()}
+                    >
+                      <RotateCw size={16} />
+                    </button>
+                  )}
+                </dd>
+              </div>
+            ))}
+            <div className="source">
+              <dt>{t('data')}</dt>
+              <dd>
+                <a href="https://atmosphere.copernicus.eu/">CAMS</a> ·{' '}
+                <a href="https://open-meteo.com/en/docs/air-quality-api">
+                  Open-Meteo
+                </a>
+              </dd>
             </div>
-            <strong>{t(sky)}</strong>
-            <p>
-              {t('feels')} {temp(current.apparent_temperature)}
-            </p>
-            <p>
-              {t('local')} ·{' '}
-              {new Date(now).toLocaleTimeString(lang, {
-                timeZone: query.data.timezone,
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </p>
-          </>
-        )
-      )}
+          </dl>
+        )}
+      </div>
+      {data && <Outlook data={data} now={now} />}
     </article>
   )
 }

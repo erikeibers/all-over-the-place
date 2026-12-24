@@ -19,7 +19,7 @@ it('não consulta termos curtos e distingue ausência de erro', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('pelo menos')
   expect(fetch).not.toHaveBeenCalled()
   fireEvent.change(box, { target: { value: 'Xyzzy' } })
-  expect(await screen.findByText(/Nenhuma cidade/)).toBeVisible()
+  expect(await screen.findByText(/Nenhuma cidade encontrada/)).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 it('recusa coordenadas fora dos limites', async () => {

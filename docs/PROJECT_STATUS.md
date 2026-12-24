@@ -1,6 +1,13 @@
 # Estado do projeto
 
-24/12/2026 · Fases 01 e 02 concluídas · AOTP-001 · prévia no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+24/12/2026 · Fase 03 concluída · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+
+## AOTP-002 · dashboard e histórico local
+
+- RF04–06 — consulta real da cidade de São Paulo pelo build local do Pages. Geocodificação, previsão e qualidade do ar retornaram HTTP 200. Verificados 24 horários, sete dias, horários solares e indicadores. Falha 503 simulada no ar preservou a previsão. US AQI e probabilidade diária máxima são as escalas escolhidas.
+- RF14, RF19 e RNF10 — testes com troca de cidades, limite de dez, deduplicação, recarga, recuperação de registros válidos, descarte de entradas inválidas, remoção individual, limpeza de dados próprios e memória com armazenamento bloqueado.
+- Aprovados npm run check e npm run build:pages. Oito testes Vitest e 18 Playwright em Chromium, Firefox e WebKit. Revisão visual em 1320 e 320 px. Axe no dashboard e testes de largura em 1440, 768 e 320 px. Corrigidos o seletor ambíguo do teste de busca vazia e o posicionamento dos rótulos acessíveis da previsão.
+- Sem bloqueios conhecidos. Publicação autorizada em 24/12/2026. Consulte o [histórico de deployments](https://github.com/erikeibers/all-over-the-place/deployments/github-pages) e o [fluxo de verificação](https://github.com/erikeibers/all-over-the-place/actions/workflows/check.yml). Revisão anterior c8c0ff4. Sem migração de dados. Leitor de tela manual não executado. Sem mudanças de dependências.
 
 ## AOTP-001 · pesquisa e condições atuais
 
@@ -9,7 +16,7 @@
 - AC05 e AC06 — teclado, Escape, foco, seleção, troca de tema e idioma sem perder cidade. A primeira execução do axe encontrou divergência no nome acessível do idioma. Rótulo corrigido e suíte repetida sem violações detectadas nas telas testadas.
 - AC07 — revisão visual da entrada em 1280 e 320 px e do cartão em 320 px. Automação em 320, 768 e 1440 px.
 - npm run check aprovado no Windows com Node 24.21.0. Formatação, lint, tipos, build, 3 testes Vitest e 12 Playwright em Chromium, Firefox e WebKit. A prévia manual foi encerrada após conflito de porta de execução do Vite. Sem falhas pendentes.
-- Não executados nesta entrega — leitor de tela manual e auditoria completa de desempenho da versão final. Sem persistência ou IA. Publicação manual autorizada em 24/12/2026. Acompanhar [execuções e revisões](https://github.com/erikeibers/all-over-the-place/actions/workflows/check.yml) e validar a consulta pública. Sem migração de dados. Próxima entrega AOTP-002.
+- Não executados nesta entrega — leitor de tela manual e auditoria completa de desempenho da versão final. Sem persistência ou IA. Publicação manual autorizada em 24/12/2026. Acompanhar [execuções e revisões](https://github.com/erikeibers/all-over-the-place/actions/workflows/check.yml) e validar a consulta pública. Sem migração de dados.
 
 ## Histórico · fase 00
 
@@ -26,4 +33,4 @@ Opção A aprovada. Repositório público em [erikeibers/all-over-the-place](htt
 
 ## Próxima ação
 
-Sem bloqueio conhecido. Após autorização, executar [AOTP-002](BACKLOG.md) com $implementar, fase 03 do [roadmap](ROADMAP.md). Revalidar planos gratuitos, licença de portfólio, atribuições e modelo antes da ativação externa. Não publicar sem autorização.
+Sem bloqueio conhecido. Após autorização, executar [AOTP-003](BACKLOG.md) com $implementar, fase 04 do [roadmap](ROADMAP.md). Revalidar planos gratuitos, licença de portfólio, atribuições e modelo antes da ativação externa. Não publicar sem autorização.

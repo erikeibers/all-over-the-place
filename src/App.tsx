@@ -5,6 +5,13 @@ import { useTranslation } from 'react-i18next'
 import './i18n'
 import Search from './features/Search'
 import Landscape from './Landscape'
+import {
+  defaults,
+  erase,
+  readSettings,
+  save,
+  type Preferences,
+} from './features/localData'
 
 const themes = { light: Sun, dark: Moon, auto: Monitor }
 export default function App() {
@@ -21,8 +28,16 @@ export default function App() {
       }),
   )
   const { t, i18n } = useTranslation()
-  const [theme, setTheme] = useState('auto')
-  const [paused, setPaused] = useState(false)
+  const [settings, setSettings] = useState(readSettings)
+  const [storageError, setStorageError] = useState(false)
+  const { theme, paused } = settings
+  function change(next: Preferences) {
+    setSettings(next)
+    if (!save('settings', next)) setStorageError(true)
+  }
+  useEffect(() => {
+    void i18n.changeLanguage(settings.language)
+  }, [i18n, settings.language])
   const english = i18n.language === 'en'
   useEffect(() => {
     document.documentElement.lang = i18n.language
@@ -53,7 +68,9 @@ export default function App() {
               className="glass lang"
               aria-label={(english ? 'EN' : 'PT') + ' · ' + t('language')}
               title={t('language')}
-              onClick={() => void i18n.changeLanguage(english ? 'pt-BR' : 'en')}
+              onClick={() =>
+                change({ ...settings, language: english ? 'pt-BR' : 'en' })
+              }
             >
               <Globe2 size={18} />
               {english ? 'EN' : 'PT'}
@@ -65,7 +82,9 @@ export default function App() {
                   title={t(key)}
                   aria-label={t(key)}
                   aria-pressed={theme === key}
-                  onClick={() => setTheme(key)}
+                  onClick={() =>
+                    change({ ...settings, theme: key as Preferences['theme'] })
+                  }
                 >
                   <Icon size={18} />
                 </button>
@@ -77,7 +96,19 @@ export default function App() {
           <section>
             <h1>All Over the Place</h1>
             <p className="subtitle">{t('subtitle')}</p>
-            <Search />
+            <Search
+              onStorageError={() => setStorageError(true)}
+              clear={() => {
+                setStorageError(!erase())
+                setSettings(defaults)
+                client.clear()
+              }}
+            />
+            {storageError && (
+              <p className="storage-error" role="status">
+                {t('storageError')}
+              </p>
+            )}
           </section>
         </main>
         <footer>
@@ -89,7 +120,7 @@ export default function App() {
             className="glass motion"
             title={t(paused ? 'play' : 'pause')}
             aria-label={t(paused ? 'play' : 'pause')}
-            onClick={() => setPaused(!paused)}
+            onClick={() => change({ ...settings, paused: !paused })}
           >
             {paused ? <Play size={16} /> : <Pause size={16} />}
           </button>

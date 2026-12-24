@@ -2,9 +2,11 @@
 
 Aplicação meteorológica de portfólio em desenvolvimento. A versão 1.0 reunirá previsão mundial, sugestões de roupas, chat, comparação de cidades e planejamento de viagens em português e inglês.
 
-**AOTP-001** — pesquisa mundial e condições atuais. Digite pelo menos duas letras, confira a região e o país e escolha uma cidade por clique ou com as setas e Enter. Escape fecha as sugestões. O resultado mostra temperatura, sensação térmica, condição e hora no destino. Use os controles superiores para trocar tema e idioma.
+**AOTP-002** — pesquisa mundial, condições atuais, próximas 24 horas e sete dias com máximas, mínimas e chance de precipitação. Digite pelo menos duas letras, confira a região e o país e escolha uma cidade por clique ou com as setas e Enter. Escape fecha as sugestões. O resultado mostra temperatura, sensação térmica, condição e hora no destino. Use os controles superiores para trocar tema e idioma.
 
-A consulta requer internet. O navegador envia o termo e o idioma à [busca da Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), baseada em [GeoNames](https://www.geonames.org/), e as coordenadas escolhidas à [API de previsão](https://open-meteo.com/en/docs). Não há login. As escolhas permanecem em memória até recarregar a página.
+A consulta requer internet. O navegador envia o termo e o idioma à [busca da Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), baseada em [GeoNames](https://www.geonames.org/), e as coordenadas escolhidas à [API de previsão](https://open-meteo.com/en/docs). As coordenadas da cidade também são enviadas à [API de qualidade do ar](https://open-meteo.com/en/docs/air-quality-api). A escala exibida é US AQI, com dados CAMS via Open-Meteo. Um traço indica medição indisponível. A falha do índice não impede a consulta da previsão.
+
+Sem login. O botão de histórico ao lado da busca permite reabrir e excluir cidades. O navegador guarda as dez últimas cidades selecionadas e as preferências de idioma, tema e movimento. Use **Limpar dados locais** no histórico para remover esses registros e restaurar os padrões. Se o armazenamento estiver bloqueado, as escolhas ficam somente na aba até a recarga.
 
 ## Execução local
 
@@ -47,7 +49,7 @@ Em Linux limpo, use npx playwright install --with-deps chromium firefox webkit. 
 - [Arquitetura](docs/ARCHITECTURE.md) e [decisões e limites financeiros](docs/adr/README.md).
 - [Roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), [estado](docs/PROJECT_STATUS.md) e [changelog](CHANGELOG.md).
 
-A próxima entrega é AOTP-002, com previsão horária, semana, indicadores e histórico local.
+A próxima entrega é AOTP-003, com cenários dinâmicos.
 
 ## [Prévia no GitHub Pages](https://erikeibers.github.io/all-over-the-place/)
 

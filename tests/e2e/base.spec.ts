@@ -19,6 +19,9 @@ const weather = {
   },
 }
 async function mock(page: Page) {
+  await page.route('https://air-quality-api.open-meteo.com/**', (route) =>
+    route.fulfill({ json: { current: { us_aqi: 0 } } }),
+  )
   await page.route('https://geocoding-api.open-meteo.com/**', (route) =>
     route.fulfill({
       json: {

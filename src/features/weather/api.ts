@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const city = z.object({
+export const city = z.object({
   id: z.int().positive(),
   name: z.string().trim().min(1),
   admin1: z.string().optional(),
@@ -16,6 +16,8 @@ const places = z
     generationtime_ms: z.number().optional(),
   })
   .refine((x) => x.results !== undefined || x.generationtime_ms !== undefined)
+const metric = z.number().nullish()
+const series = z.array(z.number().nullable()).optional()
 const forecast = z.object({
   timezone: z.string().refine((zone) => {
     try {
@@ -30,8 +32,33 @@ const forecast = z.object({
     apparent_temperature: z.number(),
     weather_code: z.int(),
     is_day: z.union([z.literal(0), z.literal(1)]),
+    relative_humidity_2m: metric,
+    wind_speed_10m: metric,
+    pressure_msl: metric,
+    uv_index: metric,
   }),
+  hourly: z
+    .object({
+      time: z.array(z.int()),
+      temperature_2m: series,
+      weather_code: series,
+      is_day: series,
+      precipitation_probability: series,
+    })
+    .optional(),
+  daily: z
+    .object({
+      time: z.array(z.int()),
+      temperature_2m_min: series,
+      temperature_2m_max: series,
+      weather_code: series,
+      precipitation_probability_max: series,
+      sunrise: series,
+      sunset: series,
+    })
+    .optional(),
 })
+export type Forecast = z.infer<typeof forecast>
 
 async function request(url: URL, signal: AbortSignal) {
   const response = await fetch(url, {
@@ -61,9 +88,29 @@ export async function conditions(place: City, signal: AbortSignal) {
     latitude: String(place.latitude),
     longitude: String(place.longitude),
     timezone: 'auto',
-    current: 'temperature_2m,apparent_temperature,weather_code,is_day',
+    timeformat: 'unixtime',
+    forecast_days: '8',
+    current:
+      'temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,pressure_msl,uv_index',
+    hourly: 'temperature_2m,weather_code,is_day,precipitation_probability',
+    daily:
+      'temperature_2m_min,temperature_2m_max,weather_code,precipitation_probability_max,sunrise,sunset',
   }).toString()
   return forecast.parse(await request(url, signal))
+}
+export async function airQuality(place: City, signal: AbortSignal) {
+  const url = new URL('https://air-quality-api.open-meteo.com/v1/air-quality')
+  url.search = new URLSearchParams({
+    latitude: String(place.latitude),
+    longitude: String(place.longitude),
+    current: 'us_aqi',
+  }).toString()
+  const data = z
+    .object({
+      current: z.object({ us_aqi: z.number().nonnegative().nullable() }),
+    })
+    .parse(await request(url, signal))
+  return data.current.us_aqi
 }
 export function condition(code: number) {
   if (code === 0) return 'clear'
