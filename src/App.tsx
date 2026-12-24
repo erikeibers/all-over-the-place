@@ -1,8 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Globe2, Sun, Moon, Monitor, Pause, Play } from 'lucide-react'
+import {
+  MessageCircle,
+  Globe2,
+  Sun,
+  Moon,
+  Monitor,
+  Pause,
+  Play,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import './i18n'
+import type { ChatHandle } from './features/chat/Assistant'
 import Search from './features/Search'
 import {
   defaults,
@@ -14,6 +23,7 @@ import {
 
 const themes = { light: Sun, dark: Moon, auto: Monitor }
 export default function App() {
+  const chat = useRef<ChatHandle>(null)
   const [client] = useState(
     () =>
       new QueryClient({
@@ -89,12 +99,22 @@ export default function App() {
               ))}
             </div>
           </div>
+          <button
+            className="chat-launch"
+            title={t('chat.open')}
+            aria-label={t('chat.open')}
+            aria-haspopup="dialog"
+            onClick={() => chat.current?.open()}
+          >
+            <MessageCircle size={23} />
+          </button>
         </header>
         <main>
           <section>
             <h1>All Over the Place</h1>
             <p className="subtitle">{t('subtitle')}</p>
             <Search
+              chat={chat}
               paused={paused}
               onStorageError={() => setStorageError(true)}
               clear={() => {

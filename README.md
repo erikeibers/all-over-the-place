@@ -23,11 +23,23 @@ npm run dev
 
 Abra a URL exibida pelo Vite. Para encerrar use Ctrl+C. A base funciona sem conta Cloudflare, cartão ou arquivo de ambiente. Não coloque credenciais em variáveis VITE_*, que são públicas. O arquivo .env.example documenta a configuração. Nunca versione .env ou .dev.vars.
 
+## Comparar cidades
+
+Abra **Comparar cidades** na entrada ou no dashboard. Se já estiver vendo uma previsão, ela preenche a primeira posição. Escolha outra cidade pela busca ou pelo histórico. Use o botão com lápis no cartão para trocar a cidade e **Ver previsão completa** para abrir o dashboard.
+
+Cada cartão mostra o dia e o relógio local com deslocamento GMT. Mínima, máxima e chance de precipitação correspondem ao dia de cada destino. Se uma previsão falhar, use **Tentar novamente** no cartão afetado. A seleção do par fica na aba até recarregar a página. As cidades entram individualmente no histórico.
+
+## Assistente do tempo
+
+Na barra de busca, digite uma pergunta como **Vai chover em Lisboa amanhã?** e pressione Enter. O balão de conversa também abre o assistente. Se houver várias localidades, escolha a região e o país. Experimente continuar com **E depois de amanhã?** ou **What should I wear?**. Para datas específicas, prefira AAAA-MM-DD. A previsão cobre hoje e os seis dias seguintes no destino.
+
+A interpretação local cobre expressões comuns em português e inglês. No modo ai, o Worker pode enviar a pergunta atual e o idioma à Cloudflare para interpretar o pedido. Evite informações pessoais. As previsões vêm da Open-Meteo. A conversa fica na memória da aba e termina ao recarregar a página ou apagar a conversa. A cidade escolhida pode aparecer no histórico local.
+
 ## O que vestir agora
 
 O dashboard sugere peças com ícones e uma explicação em português ou inglês. As regras locais funcionam assim que há previsão, inclusive no GitHub Pages. Uma sugestão validada da IA substitui a local quando disponível. A origem aparece no cartão.
 
-Para desenvolvimento com inferência real, use uma conta Workers Free, autentique com npx wrangler login e execute npm run dev:ai. Esse modo consome a [cota da Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/). O modelo recebe apenas idioma, finalidade, condições climáticas e opções de roupas. npm run build:ai compila com os bindings sem publicar. A execução padrão dispensa IA remota.
+Para desenvolvimento com inferência real, use uma conta Workers Free, autentique com npx wrangler login e execute npm run dev:ai. Esse modo consome a [cota da Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/). Para a sugestão automática de vestuário, o modelo recebe apenas idioma, finalidade, condições climáticas e opções de roupas. npm run build:ai compila com os bindings sem publicar. A execução padrão dispensa IA remota.
 
 ## Verificação
 
@@ -59,20 +71,20 @@ Em Linux limpo, use npx playwright install --with-deps chromium firefox webkit. 
 - [Arquitetura](docs/ARCHITECTURE.md) e [decisões e limites financeiros](docs/adr/README.md).
 - [Roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), [estado](docs/PROJECT_STATUS.md) e [changelog](CHANGELOG.md).
 
-A próxima entrega é AOTP-005, com perguntas contextuais e chat. A prévia anterior do GitHub Pages segue na AOTP-002.
+Acompanhe a versão ativa em [Deployments](https://github.com/erikeibers/all-over-the-place/deployments/production). A prévia anterior do GitHub Pages segue na AOTP-002.
 
 ## Publicação principal na Cloudflare
 
-O frontend e /api/advice usam a mesma origem. O navegador consulta a Open-Meteo diretamente. A IA usa a cota compartilhada de Workers Free. O histórico do Pages permanece no navegador na origem anterior.
+O frontend, /api/advice e /api/interpret usam a mesma origem. O navegador consulta a Open-Meteo diretamente. A IA usa a cota compartilhada de Workers Free. O histórico do Pages permanece no navegador na origem anterior.
 
 1. Confirme conta, plano, autorização da revisão e versão anterior. Execute npm run check e depois npm run build:ai. O build padrão não inclui a IA.
 2. Confira o artefato com npx wrangler deploy --dry-run --config dist/all_over_the_place/wrangler.json. Verifique AI, OUTFIT_LIMIT e dist/client. Não inclua segredos ou arquivos de desenvolvimento.
-3. Apenas com autorização, use npx wrangler deploy --config dist/all_over_the_place/wrangler.json. O fluxo GitHub Actions atual não publica na Cloudflare.
-4. Confira a versão ativa no painel, HTTPS, página inicial, busca por cidade, previsão e origem da recomendação. Em erro de TLS ou falhas persistentes da API, interrompa novas publicações e examine o estado do domínio e os eventos no painel.
+3. Cada push na main inicia o [fluxo Verificação](.github/workflows/check.yml). Após npm run check, o job workers compila em modo ai, simula o envio, confirma a revisão da main e publica somente essa revisão. O [ambiente production](https://github.com/erikeibers/all-over-the-place/settings/environments) aceita a branch main e requer os segredos CLOUDFLARE_ACCOUNT_ID e CLOUDFLARE_API_TOKEN. Restrinja o token à conta de destino e às permissões necessárias para Workers Scripts e Workers AI. [Guia da Cloudflare](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
+4. O script scripts/verify-deployment.mjs compara o JavaScript publicado com o build e verifica se as duas rotas recusam GET com 405, sem inferência. Se a verificação falhar após o envio, confira primeiro a versão ativa no painel. Uma falha no teste não desfaz o deploy. Se faltarem segredos, configure-os e repita apenas o job com falha da revisão atual. Em erro de TLS ou falhas persistentes da API, interrompa novas publicações e examine o estado do domínio e os eventos no painel.
 5. Para recuperar uma versão anterior, o responsável pode restaurá-la em Deployments após autorização. Na primeira publicação não há versão anterior do Worker. Nesse caso mantenha a prévia estática disponível e peça autorização antes de desativar o endereço. Não há banco nem migração.
 
 ## [Prévia no GitHub Pages](https://erikeibers.github.io/all-over-the-place/)
 
 Execute `npm run build:pages` para gerar a interface estática em `dist/pages` com a base `/all-over-the-place/`. O Worker não faz parte dessa hospedagem. Para testar localmente, use `npx vite preview --mode pages` e abra o caminho do projeto.
 
-Pushes e pull requests apenas verificam o código. Para atualizar somente a prévia estática com autorização, selecione GitHub Actions como origem do Pages e execute manualmente o fluxo Verificação na main. Após os testes, o fluxo envia somente o artefato estático. Confira a revisão publicada e consulte uma cidade na URL acima. Se houver regressão, após autorização restaure o código estável por reversão no Git e repita a publicação. Na ausência de versão anterior, o responsável pode retirar a prévia nas configurações do Pages.
+Pull requests e pushes fora da main apenas verificam o código. Para atualizar somente a prévia estática com autorização, selecione GitHub Actions como origem do Pages e execute manualmente o fluxo Verificação na main. Após os testes, o fluxo envia somente o artefato estático. Confira a revisão publicada e consulte uma cidade na URL acima. Se houver regressão, após autorização restaure o código estável por reversão no Git e repita a publicação. Na ausência de versão anterior, o responsável pode retirar a prévia nas configurações do Pages.

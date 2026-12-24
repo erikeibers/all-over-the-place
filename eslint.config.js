@@ -15,6 +15,7 @@ export default defineConfig(
     'playwright-report/**',
   ]),
   js.configs.recommended,
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
   tseslint.configs.recommended,
   {
     files: ['src/**/*.{tsx,ts}'],

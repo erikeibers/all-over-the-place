@@ -1,5 +1,16 @@
 # Changelog
 
+## Versão AOTP-006
+
+### 24/12/2026 · AOTP-006
+
+- Comparação de duas cidades com diferença de temperatura, indicadores do dia e horários locais. Recuperação independente quando uma previsão falha.
+
+### 24/12/2026 · AOTP-005
+
+- Busca por perguntas e assistente bilíngue com escolha de cidade, datas locais, contexto na aba e interpretação local em falhas da IA.
+- Navegação entre entrada e previsão com Voltar e Avançar. A conversa pode ser apagada sem apagar as cidades recentes.
+
 ## Prévia AOTP-004 na Cloudflare
 
 ### 24/12/2026 · AOTP-004

@@ -1,0 +1,173 @@
+.chat-launch {
+  position: fixed;
+  right: max(16px, 3vw);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 52px;
+  height: 52px;
+  z-index: 5;
+  background: var(--accent);
+  color: #152345;
+  border: 2px solid #ffffffa1;
+  box-shadow: 0 6px 24px #0a103966;
+}
+.chat-launch:hover {
+  background: white;
+}
+.page footer {
+  padding-right: calc(80px + 3vw);
+}
+.assistant.glass {
+  position: fixed;
+  inset: auto max(10px, 3vw) max(12px, 3vh) auto;
+  margin: 0;
+  width: min(394px, 94vw);
+  height: min(540px, 92dvh);
+  max-height: 92dvh;
+  background: var(--surface);
+  color: white;
+  border-radius: 24px;
+  text-align: left;
+  padding: 16px;
+  overflow: hidden;
+}
+.assistant[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.assistant::backdrop {
+  background: #07102b66;
+}
+.chat-top,
+.assistant form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat-top > svg {
+  color: var(--accent);
+}
+.chat-top h2 {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+}
+.chat-log {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 5px;
+}
+.chat-log p,
+.chat-answer,
+.chat-user {
+  white-space: pre-line;
+  margin-bottom: 12px;
+  background: #ffffff12;
+  border-radius: 15px 15px 15px 3px;
+  padding: 12px 14px;
+}
+.chat-user {
+  width: fit-content;
+  max-width: 88%;
+  margin-left: auto;
+  background: #dfe9ff;
+  color: #172747;
+  border-radius: 15px 15px 3px;
+}
+.assistant small {
+  display: block;
+  font-size: 12px;
+  color: #dde6ff;
+}
+.chat-answer small {
+  color: var(--accent);
+  margin-top: 8px;
+}
+.chat-option {
+  margin: 4px 6px 4px 0;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-align: left;
+  max-width: 100%;
+}
+.assistant form {
+  background: #07173375;
+  padding: 4px 6px 4px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.assistant form:focus-within {
+  outline: 2px solid var(--accent);
+}
+.assistant input {
+  font-size: 16px;
+  height: 42px;
+}
+.assistant form button {
+  background: var(--accent);
+  color: #16223c;
+}
+.assistant form button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+@media (max-width: 375px) {
+  .assistant.glass {
+    padding: 12px;
+  }
+  .chat-top h2 {
+    font-size: 14px;
+  }
+  .chat-top > svg {
+    display: none;
+  }
+}
+@media (max-width: 1280px) {
+  .page header {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    gap: 10px;
+    padding-block: 12px;
+    background: linear-gradient(#101f45b8, #101f451a);
+    backdrop-filter: blur(14px);
+  }
+  .page header > div {
+    margin-left: auto;
+  }
+  .page footer {
+    padding-right: 4vw;
+  }
+  .page header .chat-launch {
+    position: static;
+    width: 44px;
+    height: 44px;
+  }
+  html {
+    scroll-padding-top: 78px;
+  }
+}
+@media (max-width: 375px) {
+  .page header > svg {
+    display: none;
+  }
+  .page header > div {
+    margin-left: 0;
+    gap: 6px;
+  }
+}
+@media (max-height: 420px) {
+  .page header {
+    position: relative;
+  }
+  .assistant.glass {
+    gap: 4px;
+    padding-block: 6px;
+  }
+}

@@ -1,0 +1,126 @@
+.compare-action,
+.compare-details,
+.choose-slot {
+  padding: 8px 16px;
+  font-size: 14px;
+}
+.compare-action {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.compare-action:hover,
+.compare-details:hover,
+.choose-slot:hover {
+  background: #394b78;
+}
+main:has(.comparison) {
+  align-items: start;
+  padding-block: 0 32px;
+}
+main:has(.comparison) section > h1,
+main:has(.comparison) .subtitle {
+  display: none;
+}
+main:has(.comparison) .search {
+  width: min(920px, 100%);
+  margin: 0 auto;
+}
+.compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 auto 18px;
+  width: min(700px, 100%);
+}
+main:has(.comparison) .compare-head h1 {
+  font-weight: 700;
+  font-size: clamp(20px, 3vw, 30px);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.compare-card.glass,
+.difference.glass {
+  background: var(--surface);
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.compare-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+.compare-card p {
+  font-size: 14px;
+}
+.compare-clock,
+.compare-temp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.compare-clock {
+  color: #dee9ff;
+}
+.compare-temp {
+  font-size: 38px;
+  font-weight: 700;
+}
+.compare-card dl {
+  margin: 18px 0;
+  text-align: left;
+  font-size: 14px;
+}
+.compare-card dl > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff30;
+  padding: 10px 0;
+}
+.compare-card dd {
+  font-weight: 700;
+  text-align: right;
+  flex-shrink: 0;
+}
+.compare-details,
+.choose-slot {
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.choose-slot[aria-pressed='true'] {
+  background: var(--accent);
+  color: #152345;
+}
+.compare-empty {
+  padding: 28px 4px;
+}
+.difference.glass {
+  grid-column: 1/-1;
+  margin: auto;
+  padding: 10px 18px;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  .comparison {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compare-card.glass {
+    padding: 16px;
+  }
+  .compare-card dl {
+    font-size: 13px;
+  }
+  main:has(.comparison) .compare-head h1 {
+    font-size: 19px;
+  }
+}

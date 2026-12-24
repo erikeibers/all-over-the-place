@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, MapPin, Search as Lens, X } from 'lucide-react'
+import Comparison, { type Pair, type Slot } from './comparison/Comparison'
+import { Columns2, ArrowRight, MapPin, Search as Lens, X } from 'lucide-react'
+import Assistant, { type ChatHandle } from './chat/Assistant'
+import { isQuestion } from './chat/interpret'
 import { search, type City } from './weather/api'
 import Result from './weather/Result'
 import Landscape from '../Landscape'
@@ -10,10 +13,12 @@ import History from './History'
 import { readHistory, remember, save } from './localData'
 
 export default function Search({
+  chat,
   paused,
   clear,
   onStorageError,
 }: {
+  chat: RefObject<ChatHandle | null>
   paused: boolean
   clear: () => void
   onStorageError: () => void
@@ -30,13 +35,41 @@ export default function Search({
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(-1)
   const [city, setCity] = useState<City>()
+
+  const [comparing, setComparing] = useState(
+    () => location.hash === '#/compare',
+  )
+  const [pair, setPair] = useState<Pair>([])
+  const [slot, setSlot] = useState<Slot>(0)
+  const [duplicate, setDuplicate] = useState(false)
+  const [session, setSession] = useState(0)
+  const routes = useRef(new Map<number, City>())
+  useEffect(() => {
+    function navigate() {
+      const id = Number(location.hash.match(/^#\/forecast\/(\d+)$/)?.[1])
+      const target = routes.current.get(id)
+      if (!target && location.hash.startsWith('#/forecast/'))
+        window.history.replaceState(null, '', '#/')
+      setComparing(location.hash === '#/compare')
+      setDuplicate(false)
+      if (location.hash !== '#/compare') setCity(target)
+      setValue('')
+      setOpen(false)
+      setIndex(-1)
+    }
+    if (location.hash.startsWith('#/forecast/'))
+      window.history.replaceState(null, '', '#/')
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
   const name = value.trim()
+  const question = isQuestion(name)
   const lang = i18n.language
   useEffect(() => {
-    const timer = setTimeout(() => setTerm(name), 300)
+    const timer = setTimeout(() => setTerm(question ? '' : name), 300)
     return () => clearTimeout(timer)
-  }, [name])
-  const ready = name.length >= 2 && term === name
+  }, [name, question])
+  const ready = !question && name.length >= 2 && term === name
   const places = useQuery({
     queryKey: ['cities', term, lang],
     queryFn: ({ signal }) => search(term, lang, signal),
@@ -48,11 +81,55 @@ export default function Search({
     setValue(text)
     setOpen(!!text.trim())
     setIndex(-1)
-    setCity(undefined)
+    setDuplicate(false)
+    if (!comparing && !text.trim()) {
+      if (location.hash.startsWith('#/forecast/'))
+        window.history.pushState(null, '', '#/')
+      setCity(undefined)
+    }
+  }
+  function changeSlot(index: Slot) {
+    setSlot(index)
+    setDuplicate(false)
+    setValue('')
+    input.current?.focus()
+    dismiss()
+  }
+  function compare() {
+    const initial = city && pair[0]?.id !== city.id ? [city] : pair
+    setPair(initial)
+    changeSlot(initial.length ? 1 : 0)
+    setComparing(true)
+    window.history.pushState(null, '', '#/compare')
+  }
+  function leave() {
+    setComparing(false)
+    changeSlot(pair.length ? 1 : 0)
+    window.history.pushState(null, '', city ? '#/forecast/' + city.id : '#/')
   }
   function select(place: City) {
+    if (!comparing) return forecast(place)
+    if (pair[1 - slot]?.id === place.id) {
+      setValue('')
+      input.current?.focus()
+      dismiss()
+      setDuplicate(true)
+      return
+    }
+    const next = [...pair]
+    next[slot] = place
+    setPair(next)
+    routes.current.set(place.id, place)
+    update(remember(history, place))
+    changeSlot(next.length === 1 ? 1 : slot)
+  }
+  function forecast(place: City) {
+    setComparing(false)
     input.current?.focus()
     update(remember(history, place))
+    routes.current.set(place.id, place)
+    const hash = '#/forecast/' + place.id
+    if (location.hash !== hash) window.history.pushState(null, '', hash)
     setCity(place)
     setOpen(false)
     setValue('')
@@ -64,7 +141,25 @@ export default function Search({
   }
   return (
     <div className="search">
-      {(open || !city) && <Landscape paused={paused} />}
+      <Assistant
+        key={session}
+        ref={chat}
+        city={comparing ? (pair[slot] ?? pair[0]) : city}
+        select={forecast}
+      />
+      {(comparing || open || !city) && <Landscape paused={paused} />}
+      {comparing && (
+        <div className="compare-head">
+          <h1>{t('compare.title')}</h1>
+          <button
+            className="glass"
+            aria-label={t('compare.close')}
+            onClick={leave}
+          >
+            <X size={20} />
+          </button>
+        </div>
+      )}
       <div className="search-row">
         <div
           onBlur={(e) => {
@@ -76,7 +171,11 @@ export default function Search({
             role="search"
             onSubmit={(e) => {
               e.preventDefault()
-              if (active >= 0) select(options[active])
+              if (question && name.length >= 2) {
+                setValue('')
+                dismiss()
+                chat.current?.ask(name)
+              } else if (active >= 0) select(options[active])
               else if (options.length === 1 && open) select(options[0])
               else {
                 input.current?.focus()
@@ -91,9 +190,17 @@ export default function Search({
               type="text"
               role="combobox"
               autoComplete="off"
-              maxLength={100}
-              aria-label={t('city')}
-              placeholder={t('placeholder')}
+              maxLength={300}
+              aria-label={
+                comparing
+                  ? t(slot === 0 ? 'compare.first' : 'compare.second')
+                  : t('city')
+              }
+              placeholder={
+                comparing
+                  ? t(slot === 0 ? 'compare.first' : 'compare.second')
+                  : t('placeholder')
+              }
               aria-expanded={open}
               aria-autocomplete="list"
               aria-controls={open ? 'cities' : undefined}
@@ -149,13 +256,15 @@ export default function Search({
               <div role="status" className="notice">
                 {name.length < 2
                   ? t('short')
-                  : !ready || places.isFetching
-                    ? t('loading')
-                    : places.isError
-                      ? ''
-                      : !options.length
-                        ? t('empty')
-                        : ''}
+                  : question
+                    ? t('chat.hint')
+                    : !ready || places.isFetching
+                      ? t('loading')
+                      : places.isError
+                        ? ''
+                        : !options.length
+                          ? t('empty')
+                          : ''}
               </div>
               {ready && places.isError && !places.isFetching && (
                 <Retry
@@ -195,6 +304,11 @@ export default function Search({
           select={select}
           update={update}
           clear={() => {
+            routes.current.clear()
+            setPair([])
+            setSlot(0)
+            setCity(undefined)
+            setSession((x) => x + 1)
             setHistory([])
             edit('')
             setTerm('')
@@ -202,7 +316,28 @@ export default function Search({
           }}
         />
       </div>
-      {!open && city && (
+      {comparing && (
+        <>
+          {duplicate && (
+            <p className="storage-error" role="alert">
+              {t('compare.duplicate')}
+            </p>
+          )}
+          <Comparison
+            pair={pair}
+            slot={slot}
+            change={changeSlot}
+            details={forecast}
+          />
+        </>
+      )}
+      {!comparing && !open && (
+        <button className="compare-action" onClick={compare}>
+          <Columns2 size={18} />
+          {t('compare.title')}
+        </button>
+      )}
+      {!comparing && !open && city && (
         <Result
           paused={paused}
           key={city.id}
@@ -213,7 +348,7 @@ export default function Search({
           }}
         />
       )}
-      {!open && !city && (
+      {!comparing && !open && !city && (
         <div className="examples" role="group" aria-label={t('suggestions')}>
           {[
             'São Paulo',

@@ -18,7 +18,19 @@ O GitHub Pages mantém a prévia AOTP-002 pelo caminho do repositório. O fluxo 
 
 ## ADR-009 · Cloudflare Workers com Static Assets em 24/12/2026
 
-A partir da AOTP-004, a publicação principal reúne frontend e API no mesmo Worker. Evita configurar CORS entre hospedagens e permite versionar ambos juntos. A implantação manual depende da conta Workers Free e do build em modo ai. A ADR-008 continua válida para a prévia estática anterior. O localStorage é separado por origem. [Procedimento e recuperação](../../README.md).
+A partir da AOTP-004, a publicação principal reúne frontend e API no mesmo Worker. Evita configurar CORS entre hospedagens e permite versionar ambos juntos. A implantação depende da conta Workers Free e do build em modo ai. A ADR-008 continua válida para a prévia estática anterior. O localStorage é separado por origem. [Procedimento e recuperação](../../README.md).
+
+## ADR-010 · assistente contextual em 24/12/2026
+
+Usar IA para interpretar uma pergunta por vez e compor a resposta localmente com dados verificados. Evita enviar o histórico ao modelo e uma segunda inferência para redigir a resposta. A linguagem fica limitada aos temas, tons e datas cobertos. O contexto não sobrevive à recarga. A interpretação remota da AOTP-005 exige validação antes da ativação pública.
+
+## ADR-011 · comparação por dia local em 24/12/2026
+
+Comparar as condições atuais e os indicadores diários de cada cidade usando o fuso IANA do destino. Isto pode mostrar datas diferentes no mesmo instante. Os cartões identificam a data e o deslocamento GMT. Consultas independentes preservam o resultado válido quando o outro falha. Reutilizar as chaves do dashboard evita novas chamadas para previsões ainda recentes.
+
+## ADR-012 · publicação automática em 24/12/2026
+
+O GitHub Actions publica no Workers após o job de verificação de cada push na main. O ambiente production restringe a branch. Os segredos da Cloudflare ficam disponíveis apenas no passo do Wrangler. O fluxo serializa publicações e confere a revisão da main antes do envio. O teste público não executa inferência. GitHub Pages mantém o acionamento manual separado. [Procedimento e recuperação](../../README.md).
 
 ## Limites financeiros
 

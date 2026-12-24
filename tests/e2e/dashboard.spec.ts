@@ -73,7 +73,7 @@ async function choose(page: Page, name: string) {
   await page.getByRole('option', { name }).click()
   await expect(page.locator('.hours li')).toHaveCount(24)
 }
-test('dashboard preserva previsão sem ar, muda de cidade e gerencia dados após recarga', async ({
+test('dashboard preserva previsão sem ar e muda de cidade', async ({
   page,
 }) => {
   await setup(page)
@@ -103,6 +103,12 @@ test('dashboard preserva previsão sem ar, muda de cidade e gerencia dados após
     ).toBeLessThanOrEqual(width)
   }
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
+test('gerencia dados após recarga', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 320, height: 800 })
+  await choose(page, 'São Paulo')
+  await choose(page, 'Santos')
   await page.getByRole('button', { name: 'Escuro' }).click()
   await page.getByRole('button', { name: 'Switch to English' }).click()
   await page.reload()
@@ -177,4 +183,90 @@ test('histórico continua na memória quando o navegador bloqueia localStorage',
   await expect(page.getByText(/Armazenamento indisponível/)).toBeVisible()
   await page.getByRole('button', { name: 'Histórico de pesquisas' }).click()
   await expect(page.locator('.recall')).toHaveCount(1)
+})
+
+test('assistente preserva contexto entre rotas, esclarece cidade e responde nos dois idiomas', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await setup(page)
+  const searches: string[] = []
+  page.on('request', (r) => {
+    const url = new URL(r.url())
+    if (url.host.startsWith('geocoding-'))
+      searches.push(url.searchParams.get('name')!)
+  })
+  const bar = page.getByRole('combobox')
+  await bar.fill('Vai chover amanhã?')
+  await bar.press('Enter')
+  const chat = page.getByRole('dialog')
+  const field = chat.getByRole('textbox')
+  const answer = chat.locator('.chat-answer').last()
+  await expect(field).toBeFocused()
+  await expect(answer).toContainText('Qual cidade')
+  await expect(answer).toContainText('Interpretação local')
+  await field.fill('Santos')
+  await field.press('Enter')
+  await expect(answer).toContainText('Qual delas')
+  await chat.getByRole('button', { name: /Santos/ }).click()
+  await expect(answer).toContainText('22–27°C')
+  await expect(answer).toContainText('25 de dez.')
+  await expect(page).toHaveURL(/#\/forecast\/2$/)
+  expect(searches).toEqual(['Santos'])
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    'Vai chover',
+  )
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await field.press('Escape')
+  await expect(page.locator('.chat-launch')).toBeFocused()
+  await page.goBack()
+  await expect(page.locator('.examples')).toBeVisible()
+  await page.locator('.chat-launch').click()
+  await field.fill('Hey, what should I wear?')
+  await field.press('Enter')
+  await expect(answer).toContainText('Here you go!')
+  await expect(answer).toContainText('Santos')
+  await expect(answer).toContainText('For the daily low')
+  await field.fill('Tell me a joke')
+  await field.press('Enter')
+  await expect(answer).toContainText('I can help with forecasts')
+  await chat.getByRole('button', { name: 'Apagar conversa' }).click()
+  await expect(chat.locator('.chat-answer')).toHaveCount(0)
+})
+test('assistente aceita intenção validada e recupera de 429', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.route('**/api/interpret', (route) => {
+    const body = route.request().postDataJSON()
+    if (body.text === 'Qual a capital do Brasil?')
+      return route.fulfill({ status: 429 })
+    expect(body).toEqual({
+      text: 'Is Santos good for hiking today?',
+      language: 'pt-BR',
+    })
+    return route.fulfill({
+      json: {
+        topic: 'activity',
+        city: 'Santos',
+        language: 'en',
+        day: 'today',
+        casual: false,
+      },
+    })
+  })
+  await page.locator('.chat-launch').click()
+  const field = page.getByRole('dialog').getByRole('textbox')
+  await field.fill('Is Santos good for hiking today?')
+  await field.press('Enter')
+  await expect(page.getByRole('log')).toContainText('Built with Llama')
+  await page.getByRole('button', { name: /Santos/ }).click()
+  await expect(page.getByRole('log')).toContainText('Check the hourly forecast')
+  await field.fill('Qual a capital do Brasil?')
+  await field.press('Enter')
+  await expect(page.getByRole('log')).toContainText('Posso ajudar com previsão')
+  await expect(page.getByRole('log')).toContainText('Interpretação local')
+  await page.reload()
+  await page.locator('.chat-launch').click()
+  await expect(page.getByRole('log')).not.toContainText('hiking')
 })

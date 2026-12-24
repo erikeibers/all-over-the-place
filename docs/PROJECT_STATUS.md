@@ -1,6 +1,23 @@
 # Estado do projeto
 
-24/12/2026 · Fase 05 concluída · [AOTP-004 na Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) com AOTP-003 · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+24/12/2026 · Fase 07 concluída · AOTP-005 e AOTP-006 · [Aplicação na Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+
+## Automação de publicação · 24/12/2026
+
+Publicação das AOTP-005 e AOTP-006 autorizada com [ADR-012](adr/README.md). Versão anterior do Worker c0263b13-e2e8-4278-856b-01f13437c836. Sem migração. Confirmar execução e versão ativa pelo [fluxo Verificação](https://github.com/erikeibers/all-over-the-place/actions/workflows/check.yml) e pelos [deployments](https://github.com/erikeibers/all-over-the-place/deployments/production). O teste de produção não envia perguntas nem consome IA. A validação de qualidade do interpretador com o modelo real continua pendente de autorização.
+
+## AOTP-006 · comparação de cidades · 24/12/2026
+
+- RF15 — consulta real de São Paulo e Tóquio no Chromium. Geocodificação e previsões retornaram HTTP 200. Confirmados dias diferentes no mesmo instante, GMT-3 e GMT+9, indicadores com unidades, diferença de temperatura e dados diários locais. Revisão visual em 1440, 768 e 320 px, em português e inglês.
+- Validações automatizadas de zero, dado ausente, formatação e virada do dia. Falha 503 simulada na segunda cidade preservou o primeiro cartão. A nova tentativa consultou somente a segunda cidade. Verificados duplicidade, teclado, idioma, chat e retorno do dashboard. Corrigido salto de nível dos títulos apontado pelo axe.
+- Aprovados npm run check (53 Vitest e 48 Playwright em Chromium, Firefox e WebKit), build:pages e build:ai. Sem dependências novas, migração, IA remota, commit ou publicação. Não executados leitor de tela manual, testes em aparelhos físicos e CI remota. [Decisão ADR-011](adr/README.md).
+
+## AOTP-005 · assistente contextual · 24/12/2026
+
+- RF08 — pergunta na busca, interpretação de cidade, intenção e dia, esclarecimento de cidade ausente e seleção de homônimos. Verificados data explícita, fuso e virada de ano. Consulta real de Lisboa em Chromium com interpretação local e respostas 200 da Open-Meteo.
+- RF09 — chat em português e inglês com indicação de origem, mudança de idioma conforme a pergunta, resposta informal, redirecionamento de tema alheio, retorno à entrada e continuação com contexto. Testadas exclusão da conversa e recarga sem mensagens. Na revisão visual de 320 px, o botão inicialmente cobria indicadores. Após o ajuste, o cabeçalho reserva espaço para ele. Axe, foco, Escape e revisão em desktop e celular.
+- Validações locais aprovadas — npm run check, 51 Vitest, 42 Playwright em Chromium, Firefox e WebKit, build:pages e build:ai. Nas primeiras execuções com seis processos, o teste do dashboard no Firefox excedeu 30 s durante a interação com o histórico e depois durante o axe. A primeira falha passou isolada em 12,8 s. Separados os cenários de histórico e dashboard. Limitado o paralelismo a dois processos sem alterar os prazos.
+- IA simulada nos testes, incluindo limite 429, indisponibilidade, entradas inválidas e saída incompatível. Nenhuma inferência remota nesta etapa por escolha do titular. Antes de ativar externamente, validar o novo contrato com o modelo real nos dois idiomas e medir o consumo mediante autorização. Não executados leitor de tela manual, CI remota e publicação. Sem dependências novas, migrações ou mudanças de chaves persistidas. [Decisão ADR-010](adr/README.md).
 
 ## Publicação da AOTP-004 · 24/12/2026
 
@@ -53,4 +70,4 @@ Opção A aprovada. Repositório público em [erikeibers/all-over-the-place](htt
 
 ## Próxima ação
 
-Sem bloqueio conhecido. Após autorização, executar [AOTP-005](BACKLOG.md) com $implementar, fase 06 do [roadmap](ROADMAP.md). Revalidar planos gratuitos, licença de portfólio, atribuições e modelo antes da ativação externa. Não publicar sem autorização.
+Sem bloqueio conhecido. Após autorização, executar [AOTP-007](BACKLOG.md) com $implementar, fase 08 do [roadmap](ROADMAP.md). Revalidar planos gratuitos, licença de portfólio, atribuições e modelo antes da ativação externa. Não publicar sem autorização.

@@ -1,3 +1,5 @@
+import { question } from '../shared/intent'
+import { interpretPrompt, extractIntent } from './interpret'
 import { outfitRequest } from '../shared/outfit'
 import { extract, model, prompt } from './model'
 
@@ -12,7 +14,7 @@ function reply(status: number, code: string) {
   )
 }
 
-async function readBrief(request: Request) {
+async function readBrief(request: Request, interpret: boolean) {
   if (Number(request.headers.get('content-length')) > maxBytes)
     return reply(413, 'TOO_LARGE')
   const stream = request.body?.getReader()
@@ -30,7 +32,7 @@ async function readBrief(request: Request) {
       bytes.set(value, size)
       size += value.length
     }
-    const parsed = outfitRequest.safeParse(
+    const parsed = (interpret ? question : outfitRequest).safeParse(
       JSON.parse(new TextDecoder().decode(bytes.subarray(0, size))),
     )
     return parsed.success ? parsed.data : reply(400, 'INVALID')
@@ -39,7 +41,7 @@ async function readBrief(request: Request) {
   }
 }
 
-async function advice(request: Request, env: Bindings) {
+async function handle(request: Request, env: Bindings, interpret: boolean) {
   if (request.method !== 'POST') return reply(405, 'METHOD')
   if (request.headers.get('origin') !== new URL(request.url).origin)
     return reply(403, 'ORIGIN')
@@ -48,7 +50,7 @@ async function advice(request: Request, env: Bindings) {
     'application/json'
   )
     return reply(415, 'FORMAT')
-  const brief = await readBrief(request)
+  const brief = await readBrief(request, interpret)
   if (brief instanceof Response) return brief
   if (!env.AI || !env.OUTFIT_LIMIT) return reply(503, 'UNAVAILABLE')
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -57,15 +59,21 @@ async function advice(request: Request, env: Bindings) {
     const limit = await env.OUTFIT_LIMIT.limit({ key: 'outfit' })
     if (!limit.success) return reply(429, 'LIMIT')
     const output = await Promise.race([
-      env.AI.run(model, prompt(brief)),
+      env.AI.run(
+        model,
+        'text' in brief ? interpretPrompt(brief) : prompt(brief),
+      ),
       new Promise<typeof timeout>((resolve) => {
         timer = setTimeout(() => resolve(timeout), timeoutMs)
       }),
     ])
     if (output === timeout) return reply(504, 'TIMEOUT')
-    const outfit = extract(output, brief)
-    return outfit
-      ? Response.json(outfit, { headers: { 'Cache-Control': 'no-store' } })
+    const result =
+      'text' in brief
+        ? extractIntent(output, brief.text)
+        : extract(output, brief)
+    return result
+      ? Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
       : reply(502, 'INVALID_OUTPUT')
   } catch (error) {
     if (
@@ -82,13 +90,14 @@ async function advice(request: Request, env: Bindings) {
 
 export default {
   async fetch(request: Request, env: Bindings) {
-    if (new URL(request.url).pathname !== '/api/advice')
-      return reply(404, 'NOT_FOUND')
+    const path = new URL(request.url).pathname
+    const interpret = path === '/api/interpret'
+    if (!interpret && path !== '/api/advice') return reply(404, 'NOT_FOUND')
     const start = Date.now()
-    const response = await advice(request, env)
+    const response = await handle(request, env, interpret)
     console.info(
       JSON.stringify({
-        event: 'outfit',
+        event: interpret ? 'interpret' : 'outfit',
         status: response.status,
         ms: Date.now() - start,
       }),
