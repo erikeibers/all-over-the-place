@@ -1,6 +1,8 @@
 # Arquitetura alvo
 
-A base inicial só monta o React e um Worker de entrega de arquivos. As integrações abaixo são contratos planejados. Consulte [decisões](adr/README.md) e [tarefas](BACKLOG.md).
+Em AOTP-001, App monta os provedores e a única tela. Search aguarda 300 ms de pausa, consulta até cinco localidades por termo e idioma e passa a seleção a Result. O cliente em src/features/weather/api.ts valida respostas com Zod e usa timeout de 8 s. TanStack Query separa consultas por chave, cancela requisições obsoletas, considera dados recentes por um minuto e atualiza condições a cada dez minutos com o cartão aberto. A nova tentativa após erro é manual. O relógio usa o fuso retornado pela API e o horário do dispositivo.
+
+O Worker entrega arquivos e mantém o 404 JSON das rotas de API desconhecidas. Roteamento, persistência, indicadores e IA são evoluções planejadas. Consulte [decisões](adr/README.md) e [tarefas](BACKLOG.md).
 
 ## Responsabilidades
 
@@ -23,4 +25,4 @@ localStorage com prefixo aotp: e chaves settings, history, last-city, travel (sa
 
 ## Operação
 
-Sem ambientes publicados. Antes de ativar IA medir uma amostra de perguntas nos dois idiomas, registrar neurônios por operação e testar bloqueio de cota. Validar retenção, termos do modelo e licenças. Sem migração de base existente. Se uma integração falhar, desativar o adaptador afetado e manter o fluxo convencional. Reverter regressões por versão testada, sem apagar dados locais.
+Prévia estática no GitHub Pages conforme [ADR-008](adr/README.md). Antes de ativar IA medir uma amostra de perguntas nos dois idiomas, registrar neurônios por operação e testar bloqueio de cota. Validar retenção, termos do modelo e licenças. Sem migração de base existente. Se uma integração falhar, desativar o adaptador afetado e manter o fluxo convencional. Reverter regressões por versão testada, sem apagar dados locais.

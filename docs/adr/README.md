@@ -12,6 +12,10 @@ Aceitas em 24/12/2026 para a versão 1.0. A aprovação do desenho não comprova
 | ADR-006 | CSS, SVG e Canvas 2D com opção estática.                                            | WebGL ampliaria efeitos e custo de manutenção. Medir desempenho móvel e reduzir partículas.                            |
 | ADR-007 | Módulos por funcionalidade, cliente e servidor separados.                           | Pastas só por tipo dispersariam mudanças. Extrair código compartilhado quando houver reuso real.                       |
 
+## ADR-008 · prévia estática autorizada em 24/12/2026
+
+O GitHub Pages entrega a AOTP-001 pelo caminho do repositório. O fluxo manual da main verifica o projeto antes da publicação. Não há servidor, segredos ou migração. Preservamos a compilação Cloudflare para as funções de IA planejadas em ADR-004. Antes de adicionar rotas profundas, revisar suporte a recarga direta no Pages. [Operação e recuperação](../../README.md).
+
 ## Limites financeiros
 
 Referências de 24/12/2026. Meta de R$ 0/mês fixo e variável dentro das cotas. Sem cartão, domínio pago, créditos pré-pagos ou upgrade automático. Usar subdomínio gratuito. Cotas compartilhadas entre visitantes.

@@ -1,6 +1,6 @@
 # All Over the Place · especificação 1.0
 
-Portfólio profissional de acesso mundial em português brasileiro e inglês. A pessoa consulta a previsão e decide o que vestir, se precisa ajustar uma atividade ou o que levar na mala. Toda a versão deve estar pronta antes da primeira publicação. A inicialização foi autorizada em 24/12/2026. Implementação funcional e publicação são etapas distintas.
+Portfólio profissional de acesso mundial em português brasileiro e inglês. A pessoa consulta a previsão e decide o que vestir, se precisa ajustar uma atividade ou o que levar na mala. A prévia AOTP-001 foi autorizada no GitHub Pages antes do lançamento completo da versão 1.0. A inicialização foi autorizada em 24/12/2026. Implementação funcional e publicação são etapas distintas.
 
 ## Jornadas e aceite
 

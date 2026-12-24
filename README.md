@@ -2,7 +2,9 @@
 
 Aplicação meteorológica de portfólio em desenvolvimento. A versão 1.0 reunirá previsão mundial, sugestões de roupas, chat, comparação de cidades e planejamento de viagens em português e inglês.
 
-**Fase 00** — base técnica local. A página provisória confirma que o React está ativo. Não há previsão, IA ou serviços remotos conectados nesta fase.
+**AOTP-001** — pesquisa mundial e condições atuais. Digite pelo menos duas letras, confira a região e o país e escolha uma cidade por clique ou com as setas e Enter. Escape fecha as sugestões. O resultado mostra temperatura, sensação térmica, condição e hora no destino. Use os controles superiores para trocar tema e idioma.
+
+A consulta requer internet. O navegador envia o termo e o idioma à [busca da Open-Meteo](https://open-meteo.com/en/docs/geocoding-api), baseada em [GeoNames](https://www.geonames.org/), e as coordenadas escolhidas à [API de previsão](https://open-meteo.com/en/docs). Não há login. As escolhas permanecem em memória até recarregar a página.
 
 ## Execução local
 
@@ -45,4 +47,10 @@ Em Linux limpo, use npx playwright install --with-deps chromium firefox webkit. 
 - [Arquitetura](docs/ARCHITECTURE.md) e [decisões e limites financeiros](docs/adr/README.md).
 - [Roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), [estado](docs/PROJECT_STATUS.md) e [changelog](CHANGELOG.md).
 
-A próxima entrega é AOTP-001, da pesquisa à previsão atual. A primeira publicação depende da versão completa e de autorização. Não existe deploy automático.
+A próxima entrega é AOTP-002, com previsão horária, semana, indicadores e histórico local.
+
+## [Prévia no GitHub Pages](https://erikeibers.github.io/all-over-the-place/)
+
+Execute `npm run build:pages` para gerar a interface estática em `dist/pages` com a base `/all-over-the-place/`. O Worker não faz parte dessa hospedagem. Para testar localmente, use `npx vite preview --mode pages` e abra o caminho do projeto.
+
+Pushes e pull requests apenas verificam o código. Para publicar uma versão autorizada, selecione GitHub Actions como origem do Pages e execute manualmente o fluxo Verificação na main. Após os testes, o fluxo envia somente o artefato estático. Confira a revisão publicada e consulte uma cidade na URL acima. Se houver regressão, após autorização restaure o código estável por reversão no Git e repita a publicação. Na ausência de versão anterior, o responsável pode retirar a prévia nas configurações do Pages.

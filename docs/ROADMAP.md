@@ -1,6 +1,6 @@
 # Roadmap · versão 1.0
 
-Uma única publicação após todos os aceites e autorização explícita. As fases são verificáveis localmente. Datas futuras dependem da disponibilidade de desenvolvimento. [Backlog e testes](BACKLOG.md).
+Prévia pública AOTP-001 autorizada no GitHub Pages. A versão 1.0 depende de todos os aceites e de nova autorização. [Backlog e testes](BACKLOG.md).
 
 | Fase | Resultado                                                    | Tarefa    | Depende de |
 | ---- | ------------------------------------------------------------ | --------- | ---------- |
