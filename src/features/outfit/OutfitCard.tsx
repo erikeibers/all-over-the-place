@@ -10,20 +10,12 @@ import {
   type Garment,
 } from '../../../shared/outfit'
 import './outfit.css'
+import { postAdvice } from '../advice'
+import Preview from '../sharing/Preview'
+import { formatPreview, type PreviewContext } from '../sharing/formatPreview'
 
 async function requestAdvice(brief: WeatherBrief, signal: AbortSignal) {
-  const response = await fetch('/api/advice', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(brief),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(16000)]),
-    credentials: 'omit',
-    referrerPolicy: 'origin',
-    mode: 'same-origin',
-    redirect: 'error',
-  })
-  if (!response.ok) throw new Error('Advice unavailable')
-  const result = validateOutfit(await response.json(), brief)
+  const result = validateOutfit(await postAdvice(brief, signal), brief)
   if (!result) throw new Error('Invalid outfit')
   return result
 }
@@ -84,9 +76,11 @@ function reason(brief: WeatherBrief) {
 export default function OutfitCard({
   data,
   now,
+  preview,
 }: {
   data: Forecast
   now: number
+  preview: PreviewContext
 }) {
   const { t, i18n } = useTranslation()
   const brief = summarize(data, now, i18n.language)
@@ -102,6 +96,8 @@ export default function OutfitCard({
   })
   const advice = query.isError ? undefined : query.data
   const items = advice?.items ?? wardrobe(brief).map((group) => group[0])
+  const source = advice ? t('aiOutfit') : t('localOutfit')
+  const pieces = items.map((item) => t('pieces.' + item))
   return (
     <section className="glass outfit" aria-labelledby="outfit-title">
       <div className="outfit-heading">
@@ -111,20 +107,26 @@ export default function OutfitCard({
         </h3>
         <span className="advice-source" role="status">
           {advice && <Sparkles size={14} />}
-          {advice ? t('aiOutfit') : t('localOutfit')}
+          {source}
         </span>
       </div>
       <p>{advice?.text ?? t(reason(brief))}</p>
       <ul>
-        {items.map((item) => (
+        {items.map((item, index) => (
           <li key={item}>
             <span aria-hidden="true">
               <GarmentIcon item={item} />
             </span>
-            {t('pieces.' + item)}
+            {pieces[index]}
           </li>
         ))}
       </ul>
+      <Preview
+        key={preview.cityId + '-' + i18n.language}
+        getText={() =>
+          formatPreview(data, preview, pieces, source, i18n.language, t)
+        }
+      />
     </section>
   )
 }

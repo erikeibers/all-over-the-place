@@ -73,6 +73,485 @@ async function choose(page: Page, name: string) {
   await page.getByRole('option', { name }).click()
   await expect(page.locator('.hours li')).toHaveCount(24)
 }
+test('compartilhamento confirma só o texto revisto e não repete nem copia ao cancelar', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'aotp:history',
+      JSON.stringify([
+        { id: 87555, name: 'Porto', latitude: 41, longitude: -8 },
+      ]),
+    )
+    localStorage.setItem(
+      'aotp:travel',
+      JSON.stringify({
+        version: 1,
+        cityId: 77777,
+        destination: 'Lisboa',
+        start: '2026-12-25',
+        end: '2026-12-26',
+        items: ['documents', 'charger', 'toiletries', 'underwear'],
+        checked: [],
+      }),
+    )
+  })
+  await setup(page)
+  await page.route('**/api/advice', (route) => route.fulfill({ status: 503 }))
+  await page.route('**/api/interpret', (route) =>
+    route.fulfill({ status: 503 }),
+  )
+  const bar = page.getByRole('combobox')
+  await bar.fill('Vai chover amanhã?')
+  await bar.press('Enter')
+  await expect(page.locator('.chat-answer').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('button', { name: 'Abrir assistente' }),
+  ).toBeFocused()
+  await choose(page, 'São Paulo')
+  const calls = await page.evaluateHandle(() => {
+    const sent: ShareData[] = []
+    const copied: string[] = []
+    let finish = () => {}
+    Object.defineProperties(navigator, {
+      canShare: { value: ({ text }: ShareData) => Boolean(text) },
+      share: {
+        value: (data: ShareData) => {
+          sent.push(data)
+          if (sent.length === 2)
+            return Promise.reject(new DOMException('', 'AbortError'))
+          if (sent.length === 3) return Promise.reject(new Error())
+          return new Promise<void>((resolve) => {
+            finish = resolve
+          })
+        },
+      },
+      clipboard: {
+        value: {
+          writeText: (text: string) => {
+            copied.push(text)
+            return new Promise<void>((resolve) => {
+              finish = resolve
+            })
+          },
+        },
+      },
+    })
+    return { sent, copied, finish: () => finish() }
+  })
+  let requests = 0
+  page.on('request', (request) => {
+    if (request.resourceType() === 'fetch') requests++
+  })
+  await page.getByRole('button', { name: 'Revisar previsão e roupa' }).click()
+  const dialog = page.getByRole('dialog')
+  const text = await dialog.locator('p').textContent()
+  expect(text).not.toMatch(
+    /Porto|Lisboa|Vai chover|87555|77777|-23|-46|https?:|Avisos/,
+  )
+  const share = dialog.getByRole('button', { name: 'Compartilhar' })
+  const copy = dialog.getByRole('button', { name: 'Copiar' })
+  const status = dialog.getByRole('status')
+  await share.dblclick()
+  await expect(status).toContainText('Aguardando')
+  await expect(copy).toBeDisabled()
+  expect(await calls.evaluate((c) => c.sent)).toEqual([{ text }])
+  await calls.evaluate((c) => c.finish())
+  await expect(status).toContainText('Texto repassado')
+  await share.press('Enter')
+  await expect(status).toContainText('cancelado')
+  await share.press('Enter')
+  await expect(status).toContainText('Não foi possível compartilhar')
+  expect(await calls.evaluate((c) => c.sent)).toHaveLength(3)
+  expect(await calls.evaluate((c) => c.copied)).toEqual([])
+  await copy.dblclick()
+  await expect(status).toHaveText('Copiando…')
+  await calls.evaluate((c) => c.finish())
+  await expect(status).toHaveText('Texto copiado.')
+  expect(await calls.evaluate((c) => c.copied)).toEqual([text])
+  expect(requests).toBe(0)
+})
+
+test('compartilhamento indisponível e cópia bloqueada permitem seleção pelo teclado', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.route('**/api/advice', (route) => route.fulfill({ status: 503 }))
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await choose(page, 'Santos')
+  await page.evaluate(() => {
+    Object.defineProperties(navigator, {
+      share: { value: () => Promise.resolve() },
+      canShare: { value: () => false },
+      clipboard: { value: { writeText: () => Promise.reject(new Error()) } },
+    })
+  })
+  await page.setViewportSize({ width: 320, height: 640 })
+  const trigger = page.getByRole('button', {
+    name: 'Review forecast and outfit',
+  })
+  await trigger.press('Enter')
+  const dialog = page.getByRole('dialog')
+  await expect(
+    dialog.getByRole('button', { name: 'Share', exact: true }),
+  ).toHaveCount(0)
+  const text = await dialog.locator('p').innerText()
+  const copy = dialog.getByRole('button', { name: 'Copy' })
+  await copy.press('Enter')
+  await expect(dialog.getByRole('status')).toContainText('Select the text')
+  const field = dialog.getByRole('textbox')
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue(text)
+  await field.press('ControlOrMeta+a')
+  expect(
+    await field.evaluate((el: HTMLTextAreaElement) =>
+      el.value.slice(el.selectionStart, el.selectionEnd),
+    ),
+  ).toBe(text)
+  expect(
+    (await new AxeBuilder({ page }).include('.share-preview').analyze())
+      .violations,
+  ).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await trigger.press('Enter')
+  await expect(dialog.getByRole('status')).toBeEmpty()
+})
+
+test('prévia mostra só o dia local e devolve o foco sem consultar serviços', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.route('**/api/advice', (route) => route.fulfill({ status: 503 }))
+  await choose(page, 'São Paulo')
+  const trigger = page.getByRole('button', { name: 'Revisar previsão e roupa' })
+  const dialog = page.getByRole('dialog', {
+    name: 'Prévia de compartilhamento',
+  })
+  await trigger.focus()
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.resourceType() === 'fetch') requests.push(request.method())
+  })
+  await trigger.press('Enter')
+  await expect(dialog).toContainText('São Paulo, Brasil')
+  await expect(dialog).toContainText(
+    'Hoje · Mínima 0°C · Máxima 5°C · Chance de precipitação 0%',
+  )
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true)
+  }
+  expect(
+    (await new AxeBuilder({ page }).include('.share-preview').analyze())
+      .violations,
+  ).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  expect(requests).toEqual([])
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await page.route('https://api.open-meteo.com/**', (route) =>
+    route.fulfill({
+      json: {
+        timezone: 'America/Sao_Paulo',
+        current: {
+          temperature_2m: 23,
+          apparent_temperature: 23,
+          weather_code: 0,
+          is_day: 0,
+        },
+        daily: {
+          time: [Date.parse('2026-12-25T03:00Z') / 1000],
+          temperature_2m_max: [37],
+        },
+      },
+    }),
+  )
+  await page.getByRole('combobox').fill('Sa')
+  await page.getByRole('option', { name: 'Santos' }).click()
+  await expect(page.locator('.result h2')).toHaveText('Santos')
+  await page.getByRole('button', { name: 'Review forecast and outfit' }).click()
+  const english = page.getByRole('dialog', { name: 'Sharing preview' })
+  await expect(english).toContainText('Clear sky · 23°C')
+  await expect(english).not.toContainText(/Today|37°C/)
+  await english.getByRole('button', { name: 'Close preview' }).click()
+  await expect(english).toBeHidden()
+})
+test('mala mostra lacunas no destino e mantém marcações ao trocar de idioma', async ({
+  page,
+}) => {
+  await setup(page)
+  let calls = 0
+  await page.route('https://api.open-meteo.com/**', (route) => {
+    calls++
+    const first = Date.parse('2026-12-24T03:00Z') / 1000
+    return route.fulfill({
+      json: {
+        timezone: 'America/Sao_Paulo',
+        current: {
+          temperature_2m: 18,
+          apparent_temperature: 18,
+          weather_code: 0,
+          is_day: 0,
+        },
+        daily: {
+          time: Array.from({ length: 8 }, (_, i) => first + i * 86400),
+          temperature_2m_min: [0, null, 2, 3, 4, 5, 6, -20],
+          temperature_2m_max: [1, 90, 3, 4, 5, 6, 7, 80],
+          precipitation_probability_max: [0, 95, 30],
+        },
+      },
+    })
+  })
+  await page.getByRole('combobox').fill('Sa')
+  await page.getByRole('option', { name: 'São Paulo' }).click()
+  const trip = page.locator('.trip')
+  await trip.getByRole('button', { name: 'Preparar a mala' }).click()
+  await trip.getByLabel('Ida', { exact: true }).fill('2026-12-24')
+  await trip.getByLabel('Volta', { exact: true }).fill('2027-01-01')
+  await trip.getByRole('button', { name: 'Montar lista' }).click()
+  await expect(trip).toContainText('6 de 9')
+  await expect(trip).toContainText('0 °C – 7 °C')
+  await expect(trip).toContainText('30%')
+  await expect(trip).toContainText(
+    /Sem previsão para 25.*2026.*31.*2026.*1.*2027/,
+  )
+  await trip.getByLabel('Documentos').press('Space')
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await expect(trip.getByLabel('Travel documents')).toBeChecked()
+  await expect(trip).toContainText('6 of 9')
+  await expect(trip).toContainText('Local suggestion')
+  for (const width of [1440, 768, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width)
+  }
+  expect(
+    (await new AxeBuilder({ page }).include('.trip').analyze()).violations,
+  ).toEqual([])
+  expect(calls).toBe(1)
+  await page.getByRole('combobox').fill('Sa')
+  await page.getByRole('option', { name: 'Santos' }).click()
+  await expect(
+    trip.getByRole('button', { name: 'Pack for a trip' }),
+  ).toHaveAttribute('aria-expanded', 'false')
+  await expect(trip.locator('.packing')).toHaveCount(0)
+})
+
+test('mala descarta a geração anterior ao trocar de cidade e valida a seleção da IA', async ({
+  page,
+}) => {
+  await setup(page)
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const briefs: unknown[] = []
+  await page.route('**/api/advice', async (route) => {
+    const body = route.request().postDataJSON()
+    if (body.purpose !== 'travel') return route.fulfill({ status: 503 })
+    briefs.push(body)
+    const first = briefs.length === 1
+    if (first) await pending
+    const clothes = first
+      ? ['thermal', 'lined', 'parka', 'boots', 'scarf']
+      : ['linen', 'lightPants', 'sandals', 'shorts']
+    await route.fulfill({
+      json: {
+        items: ['documents', 'charger', 'toiletries', 'underwear', ...clothes],
+      },
+    })
+  })
+  const trip = page.locator('.trip')
+  async function generate(city: string) {
+    await choose(page, city)
+    await trip.getByRole('button', { name: 'Preparar a mala' }).click()
+    for (const name of ['Ida', 'Volta'])
+      await trip.getByLabel(name, { exact: true }).fill('2026-12-24')
+    await trip.getByRole('button', { name: 'Montar lista' }).click()
+  }
+  try {
+    await generate('São Paulo')
+    await expect(trip).toContainText('Consultando IA')
+    await expect.poll(() => briefs.length).toBe(1)
+    await generate('Santos')
+    await expect(trip).toContainText('Sugestão da IA')
+  } finally {
+    release()
+  }
+  await expect(trip.getByLabel('Sandálias')).toBeVisible()
+  await expect(trip).not.toContainText('Blusa térmica')
+  expect(briefs).toEqual(
+    [0, 22].map((min) => ({
+      purpose: 'travel',
+      language: 'pt-BR',
+      total: 1,
+      covered: 1,
+      summary: { min, max: min + 5, rainChance: 0 },
+    })),
+  )
+})
+
+test('falha da previsão não gera mala e permite tentar novamente', async ({
+  page,
+}) => {
+  await setup(page)
+  let requests = 0
+  await page.route('**/api/advice', (route) => {
+    requests++
+    return route.fulfill({ status: 503 })
+  })
+  await page.route(
+    'https://api.open-meteo.com/**',
+    (route) => route.fulfill({ status: 503 }),
+    { times: 1 },
+  )
+  await page.getByRole('combobox').fill('Sa')
+  await page.getByRole('option', { name: 'São Paulo' }).click()
+  const retry = page.getByRole('button', { name: 'Tentar novamente' })
+  await expect(retry).toBeVisible()
+  await expect(page.locator('.trip')).toHaveCount(0)
+  expect(requests).toBe(0)
+  await retry.click()
+  await page.getByRole('button', { name: 'Preparar a mala' }).click()
+  await expect(page.getByLabel('Ida', { exact: true })).toBeVisible()
+})
+async function makeTrip(page: Page, city = 'São Paulo') {
+  await choose(page, city)
+  await page.locator('#trip-title').press('Enter')
+  for (const field of ['Ida', 'Volta'])
+    await page.getByLabel(field, { exact: true }).fill('2026-12-24')
+  await page.getByRole('button', { name: 'Montar lista' }).press('Enter')
+  await page.getByLabel('Documentos').press('Space')
+}
+
+test('mala só persiste sob escolha e permite cancelar ou confirmar substituição', async ({
+  page,
+}) => {
+  await setup(page)
+  await makeTrip(page)
+  await page.reload()
+  await expect(page.locator('.saved-trip')).toHaveCount(0)
+  const read = () =>
+    page.evaluate(() =>
+      JSON.parse(localStorage.getItem('aotp:travel') ?? 'null'),
+    )
+  expect(await read()).toBeNull()
+  await makeTrip(page)
+  await page.getByRole('button', { name: 'Salvar mala' }).click()
+  await expect(page.getByText(/Mala salva neste navegador/)).toBeVisible()
+  const original = await read()
+  expect(original).toEqual({
+    version: 1,
+    cityId: 1,
+    destination: 'São Paulo, Brasil',
+    start: '2026-12-24',
+    end: '2026-12-24',
+    items: expect.any(Array),
+    checked: ['documents'],
+  })
+  await makeTrip(page, 'Santos')
+  const save = page.getByRole('button', { name: 'Salvar mala' })
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await save.click()
+  expect(await read()).toEqual(original)
+  page.once('dialog', (dialog) => dialog.accept())
+  await save.click()
+  await expect(page.getByText(/Mala salva neste navegador/)).toBeVisible()
+  await page.reload()
+  await expect(page.locator('.saved-trip summary')).toContainText('Santos')
+  await page.locator('.saved-trip summary').press('Enter')
+  await expect(page.getByLabel('Documentos')).toBeChecked()
+  await page.getByLabel('Carregador').press('Space')
+  expect((await read()).checked).toEqual(['documents'])
+  await page.getByRole('button', { name: 'Atualizar mala' }).press('Enter')
+  await page.reload()
+  await page.locator('.saved-trip summary').press('Enter')
+  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await expect(page.getByLabel('Charger')).toBeChecked()
+  await expect(page.getByLabel('Travel documents')).toBeChecked()
+})
+
+test('mala salva mantém teclado, chat, idioma e layout acessíveis', async ({
+  page,
+}) => {
+  await setup(page)
+  await makeTrip(page)
+  await page.getByRole('button', { name: 'Salvar mala' }).press('Enter')
+  await page.reload()
+  const saved = page.locator('.saved-trip')
+  await saved.locator('summary').press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('Documentos')).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(page.getByLabel('Documentos')).not.toBeChecked()
+  for (const width of [1440, 768, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    if (width === 1440)
+      await page.getByRole('button', { name: 'Claro', exact: true }).click()
+    if (width === 768)
+      await page.getByRole('button', { name: 'Escuro', exact: true }).click()
+    if (width === 320)
+      await page.getByRole('button', { name: 'Switch to English' }).click()
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width)
+  }
+  await page.locator('.chat-launch').press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.chat-launch')).toBeFocused()
+  await expect(page.getByLabel('Travel documents')).not.toBeChecked()
+  expect(
+    (await new AxeBuilder({ page }).include('.saved-trip').analyze())
+      .violations,
+  ).toEqual([])
+})
+
+test('exclusão individual e limpeza global da mala preservam dados de terceiros', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.evaluate(() => localStorage.setItem('third-party', 'retained'))
+  await page.getByRole('button', { name: 'Escuro', exact: true }).click()
+  const save = async () => {
+    await makeTrip(page)
+    await page.getByRole('button', { name: 'Salvar mala' }).click()
+    await page.reload()
+    await page.locator('.saved-trip summary').click()
+  }
+  await save()
+  const other = () =>
+    page.evaluate(() => [
+      localStorage.getItem('aotp:history'),
+      localStorage.getItem('aotp:settings'),
+      localStorage.getItem('third-party'),
+    ])
+  const before = await other()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Excluir mala' }).click()
+  await expect(page.locator('.saved-trip')).toHaveCount(0)
+  await expect(page.getByRole('combobox')).toBeFocused()
+  await page.reload()
+  await expect(page.locator('.saved-trip')).toHaveCount(0)
+  expect(await other()).toEqual(before)
+  await save()
+  await page.getByRole('button', { name: 'Histórico de pesquisas' }).click()
+  await page.getByRole('button', { name: 'Limpar dados locais' }).click()
+  await page.getByRole('button', { name: 'Sim, apagar' }).click()
+  await expect(page.locator('.saved-trip')).toHaveCount(0)
+  await page.reload()
+  await expect(page.locator('.saved-trip')).toHaveCount(0)
+  expect(await other()).toEqual([null, null, 'retained'])
+  expect(
+    await page.evaluate(() => localStorage.getItem('aotp:travel')),
+  ).toBeNull()
+})
+
 test('dashboard preserva previsão sem ar e muda de cidade', async ({
   page,
 }) => {

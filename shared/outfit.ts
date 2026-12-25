@@ -35,7 +35,13 @@ export const garments = [
   'scarf',
 ] as const
 export type Garment = (typeof garments)[number]
-export function wardrobe({ feels, wind, uv, sky, rainChance }: WeatherBrief) {
+export function wardrobe({
+  feels,
+  wind,
+  uv,
+  sky,
+  rainChance,
+}: Pick<WeatherBrief, 'feels' | 'wind' | 'uv' | 'sky' | 'rainChance'>) {
   const snow = sky === 'snow'
   const wet =
     snow || sky === 'rain' || sky === 'storm' || (rainChance ?? 0) >= 50

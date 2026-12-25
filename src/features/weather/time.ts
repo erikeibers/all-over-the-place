@@ -15,10 +15,13 @@ export function dayKey(now: number, zone: string) {
   }).format(now)
 }
 // A Open-Meteo fixa o offset para os limites diários. Meio-dia evita deslocar a data na mudança de horário.
+export function dailyNoon(time: number) {
+  return (time + 43200) * 1000
+}
 export function localDays(times: number[], now: number, zone: string) {
   const today = dayKey(now, zone)
   return times
-    .map((time, index) => ({ date: (time + 43200) * 1000, index }))
+    .map((time, index) => ({ date: dailyNoon(time), index }))
     .filter(({ date }) => dayKey(date, zone) >= today)
     .slice(0, 7)
 }

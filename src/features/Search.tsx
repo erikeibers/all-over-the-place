@@ -10,6 +10,7 @@ import Result from './weather/Result'
 import Landscape from '../Landscape'
 import { Retry } from './Retry'
 import History from './History'
+import { SavedPackingList } from './travel/Checklist'
 import { readHistory, remember, save } from './localData'
 
 export default function Search({
@@ -346,6 +347,12 @@ export default function Search({
             edit('')
             input.current?.focus()
           }}
+        />
+      )}
+      {!comparing && !open && !city && (
+        <SavedPackingList
+          key={'trip-' + session}
+          onRemove={() => input.current?.focus()}
         />
       )}
       {!comparing && !open && !city && (

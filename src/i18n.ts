@@ -3,6 +3,64 @@ import { initReactI18next } from 'react-i18next'
 import type { Garment } from '../shared/outfit'
 
 const pt = {
+  alerts: {
+    title: 'Avisos para as próximas 24 horas',
+    unofficial: 'Avisos não oficiais',
+    storm: 'Tempestade',
+    snow: 'Neve',
+    freezing: 'Precipitação congelante',
+    precipitation: 'Possibilidade de precipitação',
+    to: 'até',
+    partial:
+      'Dados parciais. Faltam informações para avaliar todas as 24 horas.',
+    unavailable: 'Dados horários indisponíveis para avaliar os avisos.',
+    none: 'Nenhuma condição prevista atingiu os critérios de aviso.',
+    stale: 'Falha na atualização. Os avisos usam a última previsão disponível.',
+  },
+  trip: {
+    title: 'Preparar a mala',
+    save: 'Salvar mala',
+    update: 'Atualizar mala',
+    saved: 'Mala salva',
+    changed:
+      'A mala armazenada mudou. Recarregue a página para conferir a versão salva antes de continuar.',
+    stored: 'Mala salva neste navegador. Acesse pela tela inicial.',
+    saveError:
+      'Não foi possível salvar. As alterações estão apenas nesta tela.',
+    deleteError: 'Não foi possível excluir a mala deste navegador.',
+    replace:
+      'Substituir a mala de {{destination}} ({{dates}}) pela nova viagem?',
+    remove: 'Excluir mala',
+    confirmRemove: 'Excluir a mala de {{destination}} deste navegador?',
+    removed: 'Mala excluída.',
+    snapshot:
+      'Lista salva sem previsão atual. Use Atualizar mala para guardar novas marcações.',
+    savedClothing: 'Roupas e acessórios',
+    privacy:
+      'Salve uma mala neste navegador com destino, datas, itens e marcações.',
+    dates:
+      'Use as datas locais de {{city}}. A previsão cobre até sete dias a partir de hoje.',
+    start: 'Ida',
+    end: 'Volta',
+    generate: 'Montar lista',
+    pending: ' · Consultando IA…',
+    failed: ' · IA indisponível',
+    invalidDate: 'Preencha a data com um dia válido.',
+    past: 'Escolha hoje ou uma data futura no destino.',
+    beforeStart: 'A volta deve ser no dia da ida ou depois.',
+    coverage: 'Dias com previsão em {{city}} · {{covered}} de {{total}}',
+    gaps: 'Sem previsão para {{dates}}.',
+    none: 'Sem previsão para o período. A lista inclui apenas itens básicos.',
+    range: '{{start}} a {{end}}',
+    rain: 'Maior chance de chuva',
+    basics: 'Itens básicos',
+    clothing: 'Para os dias com previsão',
+    progress: '{{done}} de {{total}} na mala',
+    documents: 'Documentos',
+    charger: 'Carregador',
+    toiletries: 'Kit de higiene',
+    underwear: 'Roupa íntima',
+  },
   compare: {
     title: 'Comparar cidades',
     close: 'Fechar comparação',
@@ -50,6 +108,23 @@ const pt = {
     local: 'Interpretação local',
   },
   wear: 'O que vestir agora',
+  sharing: {
+    open: 'Revisar previsão e roupa',
+    title: 'Prévia de compartilhamento',
+    close: 'Fechar prévia',
+    share: 'Compartilhar',
+    copy: 'Copiar',
+    sharing: 'Aguardando o dispositivo…',
+    copying: 'Copiando…',
+    shared: 'Texto repassado ao dispositivo.',
+    cancelled: 'Compartilhamento cancelado.',
+    failed: 'Não foi possível compartilhar. Você pode copiar o texto.',
+    copied: 'Texto copiado.',
+    manual:
+      'Não foi possível copiar automaticamente. Selecione o texto e use a opção Copiar do dispositivo.',
+    updated: 'Consulta no horário local',
+    stale: 'Dados desatualizados. Última consulta no horário local',
+  },
   aiOutfit: 'Sugestão da IA · Built with Llama',
   localOutfit: 'Sugestão local',
   snowTip:
@@ -94,7 +169,8 @@ const pt = {
   dismiss: 'Fechar histórico',
   remove: 'Remover',
   erase: 'Limpar dados locais',
-  confirm: 'Apagar histórico e preferências deste site neste navegador?',
+  confirm:
+    'Apagar histórico, preferências e mala salva deste site neste navegador?',
   cancel: 'Cancelar',
   confirmClear: 'Sim, apagar',
   storageError:
@@ -153,6 +229,63 @@ const pt = {
   unknown: 'Condição indisponível',
 }
 const en: typeof pt = {
+  alerts: {
+    title: 'Notices for the next 24 hours',
+    unofficial: 'Unofficial notices',
+    storm: 'Thunderstorms',
+    snow: 'Snow',
+    freezing: 'Freezing precipitation',
+    precipitation: 'Possible precipitation',
+    to: 'to',
+    partial: 'Partial data. Some information is missing for the next 24 hours.',
+    unavailable: 'Hourly data is unavailable for these notices.',
+    none: 'No forecast conditions met the notice criteria.',
+    stale: 'Update failed. Notices use the last available forecast.',
+  },
+  trip: {
+    title: 'Pack for a trip',
+    save: 'Save packing list',
+    update: 'Update packing list',
+    saved: 'Saved packing list',
+    changed:
+      'The stored list has changed. Reload the page to review the saved version before continuing.',
+    stored: 'Packing list saved in this browser. Find it on the home screen.',
+    saveError: 'Could not save. Changes are only available on this screen.',
+    deleteError: 'Could not delete the packing list from this browser.',
+    replace:
+      'Replace the packing list for {{destination}} ({{dates}}) with the new trip?',
+    remove: 'Delete packing list',
+    confirmRemove:
+      'Delete the packing list for {{destination}} from this browser?',
+    removed: 'Packing list deleted.',
+    snapshot:
+      'Saved list without a current forecast. Use Update packing list to save changes.',
+    savedClothing: 'Clothing and accessories',
+    privacy:
+      'Save one packing list in this browser with the destination, dates, items and check marks.',
+    dates:
+      'Use local dates in {{city}}. The forecast covers up to seven days starting today.',
+    start: 'Departure',
+    end: 'Return',
+    generate: 'Make packing list',
+    pending: ' · Checking with AI…',
+    failed: ' · AI unavailable',
+    invalidDate: 'Enter a valid date.',
+    past: 'Choose today or a later date at your destination.',
+    beforeStart: 'Return must be on or after departure.',
+    coverage: 'Days with a forecast in {{city}} · {{covered}} of {{total}}',
+    gaps: 'No forecast for {{dates}}.',
+    none: 'No forecast for this trip. Only essentials are listed.',
+    range: '{{start}} to {{end}}',
+    rain: 'Highest chance of rain',
+    basics: 'Essentials',
+    clothing: 'For days with a forecast',
+    progress: '{{done}} of {{total}} packed',
+    documents: 'Travel documents',
+    charger: 'Charger',
+    toiletries: 'Toiletries',
+    underwear: 'Underwear',
+  },
   compare: {
     title: 'Compare cities',
     close: 'Close comparison',
@@ -197,6 +330,23 @@ const en: typeof pt = {
     local: 'Local interpretation',
   },
   wear: 'What to wear now',
+  sharing: {
+    open: 'Review forecast and outfit',
+    title: 'Sharing preview',
+    close: 'Close preview',
+    share: 'Share',
+    copy: 'Copy',
+    sharing: 'Waiting for your device…',
+    copying: 'Copying…',
+    shared: 'Text passed to your device.',
+    cancelled: 'Sharing cancelled.',
+    failed: 'Could not share. You can copy the text instead.',
+    copied: 'Text copied.',
+    manual:
+      'Could not copy automatically. Select the text and use Copy on your device.',
+    updated: 'Retrieved at local time',
+    stale: 'Outdated forecast. Last retrieved at local time',
+  },
   aiOutfit: 'AI suggestion · Built with Llama',
   localOutfit: 'Local suggestion',
   snowTip:
@@ -240,7 +390,8 @@ const en: typeof pt = {
   dismiss: 'Close history',
   remove: 'Remove',
   erase: 'Clear local data',
-  confirm: 'Delete history and preferences for this site in this browser?',
+  confirm:
+    'Delete history, preferences and the saved packing list for this site in this browser?',
   cancel: 'Cancel',
   confirmClear: 'Yes, delete',
   storageError:

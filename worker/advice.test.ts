@@ -2,6 +2,7 @@
 import { it, expect, vi, afterEach } from 'vitest'
 import worker from './index'
 import { model } from './model'
+import { basics } from '../shared/travel'
 
 const brief = {
   purpose: 'outfit',
@@ -34,6 +35,109 @@ function setup(
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
+})
+
+const travel = {
+  purpose: 'travel',
+  language: 'pt-BR',
+  total: 9,
+  covered: 6,
+  summary: { min: 22, max: 29, rainChance: 0 },
+}
+const packing = { items: [...basics, 'linen', 'trousers', 'sandals', 'shorts'] }
+const uncovered = { purpose: 'travel', language: 'en', total: 2, covered: 0 }
+
+it.each(['pt-BR', 'en'])(
+  'gera a mala em %s com dados agregados e cota compartilhada',
+  async (language) => {
+    const spy = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const env = setup(
+      vi.fn().mockResolvedValue({ response: JSON.stringify(packing) }),
+    )
+    const body = { ...travel, language }
+    const response = await worker.fetch(post(body), env)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual(packing)
+    expect(env.OUTFIT_LIMIT.limit).toHaveBeenCalledWith({ key: 'outfit' })
+    const prompt = JSON.parse(env.AI.run.mock.calls[0][1].messages[1].content)
+    expect(prompt.trip).toEqual(body)
+    expect(prompt.groups.flat()).not.toContain('umbrella')
+    expect(JSON.parse(spy.mock.calls[0][0])).toEqual({
+      event: 'travel',
+      status: 200,
+      ms: expect.any(Number),
+    })
+  },
+)
+it('aceita apenas os básicos sem cobertura', async () => {
+  const env = setup(vi.fn().mockResolvedValue({ response: { items: basics } }))
+  const response = await worker.fetch(post(uncovered), env)
+  expect(await response.json()).toEqual({ items: basics })
+  expect(
+    JSON.parse(env.AI.run.mock.calls[0][1].messages[1].content).groups,
+  ).toEqual([])
+  expect(
+    (
+      await worker.fetch(
+        post(uncovered),
+        setup(vi.fn().mockResolvedValue({ response: packing })),
+      )
+    ).status,
+  ).toBe(502)
+})
+it('recusa entradas de viagem inválidas antes da cota e da IA', async () => {
+  const env = setup()
+  expect(
+    (await worker.fetch(post(travel, 'https://other.test'), env)).status,
+  ).toBe(403)
+  expect(
+    (await worker.fetch(post({ ...travel, text: 'x'.repeat(1025) }), env))
+      .status,
+  ).toBe(413)
+  for (const change of [
+    { total: 0 },
+    { total: 5 },
+    { total: 10.5 },
+    { covered: -1 },
+    { covered: 8 },
+    { covered: 0 },
+    { summary: undefined },
+    { summary: { ...travel.summary, min: 32 } },
+    { summary: { ...travel.summary, rainChance: 101 } },
+    { summary: { ...travel.summary, max: 150 } },
+    { language: 'es' },
+    { city: 'Lisboa' },
+    { start: '2026-12-25' },
+  ])
+    expect(
+      (await worker.fetch(post({ ...travel, ...change }), env)).status,
+    ).toBe(400)
+  expect(env.OUTFIT_LIMIT.limit).not.toHaveBeenCalled()
+  expect(env.AI.run).not.toHaveBeenCalled()
+})
+it('rejeita peças incompatíveis, repetidas, ausentes e texto livre', async () => {
+  for (const response of [
+    { ...packing, text: 'extra' },
+    { items: basics },
+    ...['linen', 'umbrella', 'invalid', 'tee'].map((id) => ({
+      items: [...packing.items.slice(0, -1), id],
+    })),
+  ]) {
+    const env = setup(vi.fn().mockResolvedValue({ response }))
+    expect((await worker.fetch(post(travel), env)).status).toBe(502)
+  }
+})
+it('trata indisponibilidade, cota e timeout da mala sem repetir', async () => {
+  expect((await worker.fetch(post(travel), {})).status).toBe(503)
+  const limited = setup(vi.fn(), false)
+  expect((await worker.fetch(post(travel), limited)).status).toBe(429)
+  expect(limited.AI.run).not.toHaveBeenCalled()
+  vi.useFakeTimers()
+  const env = setup(vi.fn().mockImplementation(() => new Promise(() => {})))
+  const response = worker.fetch(post(travel), env)
+  await vi.advanceTimersByTimeAsync(15001)
+  expect((await response).status).toBe(504)
+  expect(env.AI.run).toHaveBeenCalledTimes(1)
 })
 it('valida a resposta e registra apenas status e latência', async () => {
   const spy = vi.spyOn(console, 'info').mockImplementation(() => {})

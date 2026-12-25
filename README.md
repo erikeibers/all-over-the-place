@@ -29,6 +29,18 @@ Abra **Comparar cidades** na entrada ou no dashboard. Se já estiver vendo uma p
 
 Cada cartão mostra o dia e o relógio local com deslocamento GMT. Mínima, máxima e chance de precipitação correspondem ao dia de cada destino. Se uma previsão falhar, use **Tentar novamente** no cartão afetado. A seleção do par fica na aba até recarregar a página. As cidades entram individualmente no histórico.
 
+## Preparar a mala
+
+Na previsão da cidade, abra **Preparar a mala**, informe **Ida** e **Volta** nas datas locais do destino e escolha **Montar lista**. A contagem inclui os dois dias. Veja quantos dias têm previsão e quais ficam descobertos. A lista combina itens básicos com roupas para as temperaturas mínima e máxima dos dias cobertos. Sem cobertura, aparecem apenas os básicos.
+
+A lista local aparece imediatamente. Fora do Pages, **Montar lista** solicita uma seleção ao Worker. No modo ai, a Cloudflare recebe a finalidade, o idioma, a duração, o número de dias cobertos, as opções permitidas e, quando houver cobertura, temperaturas extremas e maior chance de chuva conhecida. A solicitação da mala não inclui cidade, coordenadas, datas exatas, histórico ou conversa.
+
+Marque os itens mesmo enquanto a IA responde. Uma sugestão validada pode substituir peças ainda desmarcadas. Se a IA falhar, a lista local continua disponível. Recolher o painel ou trocar o idioma preserva as marcações. Editar as datas, sair da previsão ou recarregar a página descarta mudanças que você ainda não salvou.
+
+Use **Salvar mala** para guardar uma lista neste navegador. O site pede confirmação antes de substituir outra viagem. Na tela inicial, abra **Mala salva** para recuperar destino, datas, itens e marcações sem consultar a previsão. Use **Atualizar mala** para guardar mudanças ou **Excluir mala** para remover só a lista. **Limpar dados locais** no histórico também apaga a mala.
+
+Qualquer pessoa com acesso ao mesmo perfil do navegador pode ler a mala. Ela fica disponível até a exclusão, substituição ou limpeza do armazenamento. Cada endereço do site tem seu próprio armazenamento. Se o navegador impedir a gravação, um aviso aparece e você pode continuar usando a lista na tela.
+
 ## Assistente do tempo
 
 Na barra de busca, digite uma pergunta como **Vai chover em Lisboa amanhã?** e pressione Enter. O balão de conversa também abre o assistente. Se houver várias localidades, escolha a região e o país. Experimente continuar com **E depois de amanhã?** ou **What should I wear?**. Para datas específicas, prefira AAAA-MM-DD. A previsão cobre hoje e os seis dias seguintes no destino.
@@ -40,6 +52,26 @@ A interpretação local cobre expressões comuns em português e inglês. No mod
 O dashboard sugere peças com ícones e uma explicação em português ou inglês. As regras locais funcionam assim que há previsão, inclusive no GitHub Pages. Uma sugestão validada da IA substitui a local quando disponível. A origem aparece no cartão.
 
 Para desenvolvimento com inferência real, use uma conta Workers Free, autentique com npx wrangler login e execute npm run dev:ai. Esse modo consome a [cota da Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/). Para a sugestão automática de vestuário, o modelo recebe apenas idioma, finalidade, condições climáticas e opções de roupas. npm run build:ai compila com os bindings sem publicar. A execução padrão dispensa IA remota.
+
+## Avisos no dashboard
+
+Depois de escolher uma cidade, consulte **Avisos para as próximas 24 horas** abaixo dos indicadores. Os avisos são informativos e não oficiais. Cada horário inclui a data local e o deslocamento GMT do destino, inclusive quando a mesma hora ocorre duas vezes na mudança de horário.
+
+Tempestade (códigos 95, 96 e 99), neve (71, 73, 75, 77, 85 e 86) e precipitação congelante (56, 57, 66 e 67) têm prioridade. Nos demais casos, uma probabilidade de precipitação entre 50% e 100% gera um aviso de possível precipitação. O percentual indica probabilidade, sem estimar intensidade.
+
+Horários consecutivos do mesmo tipo formam um período até a última ocorrência prevista. Lacunas separam períodos. A cobertura completa exige 24 registros horários consecutivos com código conhecido e probabilidade válida. Dados parciais ainda podem gerar avisos. Sem nenhum dado utilizável, a avaliação fica indisponível.
+
+Se a atualização falhar, o painel informa que usa a última previsão disponível. Use **Tentar novamente** no cartão da cidade para atualizar a previsão e os avisos juntos.
+
+## Prévia de compartilhamento
+
+No cartão de roupa, escolha **Revisar previsão e roupa**. Confira a cidade, a última consulta no horário do destino, as condições atuais, os dados disponíveis de hoje e as peças sugeridas. A prévia indica se a atualização falhou e se a sugestão veio das regras locais ou da IA.
+
+O texto fica em memória e permanece igual enquanto você revisa. Para conferir uma sugestão que chegou depois, feche com Escape ou pelo botão **Fechar prévia** e abra novamente. A prévia exclui conversa, histórico, mala, coordenadas e justificativa da IA.
+
+Quando disponível, **Compartilhar** abre as opções do dispositivo com o texto revisado. O repasse ao dispositivo não confirma recebimento pelo destinatário. Se você cancelar, a prévia continua aberta e nada é copiado automaticamente.
+
+Use **Copiar** para levar o mesmo texto à área de transferência. Se o navegador bloquear a cópia, selecione o texto no campo e use a opção de cópia do dispositivo ou Ctrl+C (⌘C no Mac).
 
 ## Verificação
 

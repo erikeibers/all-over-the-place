@@ -1,0 +1,72 @@
+.preview-trigger,
+.share-preview button {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 8px 14px;
+  font-size: 14px;
+  min-height: 44px;
+}
+.preview-trigger {
+  margin-top: 16px;
+}
+.share-preview {
+  margin: auto;
+  width: min(30rem, 92vw);
+  max-height: 90dvh;
+  padding: clamp(16px, 4vw, 26px);
+  background: #17233e;
+  color: white;
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+.share-preview::backdrop {
+  background: #07132ab3;
+}
+.share-preview p {
+  white-space: pre-wrap;
+  user-select: text;
+}
+.preview-heading,
+.preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.preview-heading {
+  justify-content: space-between;
+}
+.preview-heading button {
+  border: none;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.preview-actions {
+  flex-wrap: wrap;
+}
+.preview-actions button {
+  flex: 1 0 auto;
+}
+.preview-actions button:first-child,
+.preview-actions button:first-child svg {
+  background: var(--accent);
+  color: #17233e;
+}
+.preview-actions button:first-child:hover {
+  filter: brightness(1.08);
+}
+.preview-actions [aria-disabled='true'] {
+  cursor: wait;
+}
+#delivery-status:not(:empty) {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.share-preview textarea {
+  width: 100%;
+  height: min(16rem, 35dvh);
+  margin-block: 16px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #0c153c;
+  font-size: 16px;
+}

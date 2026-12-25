@@ -32,6 +32,14 @@ Comparar as condições atuais e os indicadores diários de cada cidade usando o
 
 O GitHub Actions publica no Workers após o job de verificação de cada push na main. O ambiente production restringe a branch. Os segredos da Cloudflare ficam disponíveis apenas no passo do Wrangler. O fluxo serializa publicações e confere a revisão da main antes do envio. O teste público não executa inferência. GitHub Pages mantém o acionamento manual separado. [Procedimento e recuperação](../../README.md).
 
+## ADR-013 · seleção de itens da mala em 25/12/2026
+
+A [AOTP-007c](../BACKLOG.md) usa o mesmo Worker e limitador do vestuário. O cliente calcula o período e envia contagens e resumo agregado. O modelo escolhe IDs de um catálogo compartilhado e o navegador traduz os rótulos. A proposta inicial de enviar datas e pergunta opcional e receber texto livre aumentaria a exposição de dados e permitiria inventar previsões. A seleção fica limitada às peças previstas pelas regras locais. Sem cobertura, a IA só pode ordenar os básicos. Validar o modelo real, os termos e o consumo nos dois idiomas antes de publicar.
+
+## ADR-014 · mala salva localmente em 25/12/2026
+
+Na [AOTP-007d](../ARCHITECTURE.md#mala-da-aotp-007), uma mala por origem e perfil do navegador fica disponível após recarga sem exigir conta. A pessoa escolhe quando salvar e atualizar. Outra cidade ou intervalo exige confirmação de substituição. O registro permanece até substituição, exclusão ou remoção pelo navegador. A mala contém destino, datas e IDs, sem coordenadas, clima, mensagens ou resposta bruta do modelo. A lista pode revelar planos de viagem em dispositivo compartilhado. O README informa esse risco e a interface permite excluir a mala individualmente. Não há sincronização entre dispositivos.
+
 ## Limites financeiros
 
 Referências de 24/12/2026. Meta de R$ 0/mês fixo e variável dentro das cotas. Sem cartão, domínio pago, créditos pré-pagos ou upgrade automático. Usar subdomínio gratuito. Cotas compartilhadas entre visitantes.

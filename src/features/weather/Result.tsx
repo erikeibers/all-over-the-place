@@ -20,6 +20,8 @@ import Outlook from './Outlook'
 import Landscape from '../../Landscape'
 import { sceneFor } from '../atmosphere/scene'
 import OutfitCard from '../outfit/OutfitCard'
+import Trip from '../travel/Trip'
+import WeatherAlerts from '../alerts/WeatherAlerts'
 
 export default function Result({
   paused,
@@ -64,7 +66,7 @@ export default function Result({
       : value.toLocaleString(lang, { maximumFractionDigits: 1 }) + unit
   const current = data?.current
   const today = data && localDays(data.daily?.time ?? [], now, data.timezone)[0]
-  const solarIndex =
+  const todayIndex =
     data &&
     today &&
     dayKey(today.date, data.timezone) === dayKey(now, data.timezone)
@@ -93,12 +95,12 @@ export default function Result({
     {
       title: 'sunrise',
       icon: Sunrise,
-      value: sunTime(data?.daily?.sunrise?.[solarIndex]),
+      value: sunTime(data?.daily?.sunrise?.[todayIndex]),
     },
     {
       title: 'sunset',
       icon: Sunset,
-      value: sunTime(data?.daily?.sunset?.[solarIndex]),
+      value: sunTime(data?.daily?.sunset?.[todayIndex]),
     },
     {
       title: 'air',
@@ -115,7 +117,7 @@ export default function Result({
     <article className="dashboard">
       <Landscape
         paused={paused}
-        scene={data && sceneFor(data, now, solarIndex)}
+        scene={data && sceneFor(data, now, todayIndex)}
       />
       <div className="summary">
         <div className="glass result" aria-live="polite">
@@ -197,7 +199,21 @@ export default function Result({
           </dl>
         )}
       </div>
-      {data && <OutfitCard data={data} now={now} />}
+      {data && <WeatherAlerts data={data} now={now} stale={query.isError} />}
+      {data && (
+        <OutfitCard
+          data={data}
+          now={now}
+          preview={{
+            cityId: city.id,
+            place: [city.name, city.admin1, country].filter(Boolean).join(', '),
+            todayIndex,
+            updatedAt: query.dataUpdatedAt,
+            stale: query.isError,
+          }}
+        />
+      )}
+      {data && <Trip data={data} city={city} now={now} />}
       {data && <Outlook data={data} now={now} />}
     </article>
   )

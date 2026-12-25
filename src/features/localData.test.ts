@@ -6,9 +6,22 @@ import {
   erase,
   defaults,
   save,
+  saveTrip,
+  readTrip,
+  deleteTrip,
+  type SavedTrip,
 } from './localData'
 
 const place = { id: 1, name: 'Paris', latitude: 48, longitude: 2 }
+const trip: SavedTrip = {
+  version: 1,
+  cityId: 1,
+  destination: 'Paris',
+  start: '2026-12-28',
+  end: '2027-01-01',
+  items: ['documents', 'toiletries', 'charger', 'underwear', 'tee'],
+  checked: ['tee'],
+}
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -38,4 +51,34 @@ it('tolera armazenamento indisponível', () => {
   expect(readHistory()).toEqual([])
   expect(save('history', [place])).toBe(false)
   expect(erase()).toBe(false)
+  expect(saveTrip(trip)).toBe(false)
+  expect(readTrip()).toBeUndefined()
+  expect(deleteTrip()).toBe(false)
+})
+it('valida a mala salva, inclusive versão, catálogo, datas e marcações', () => {
+  for (const change of [
+    { version: 2 },
+    { cityId: -1 },
+    { destination: ' ' },
+    { end: '2026-02-29' },
+    { end: '2026-12-27' },
+    { items: [] },
+    { items: [...trip.items, 'tee'] },
+    { items: [...trip.items, 'xyz'] },
+    { checked: ['tee', 'tee'] },
+    { checked: ['scarf'] },
+    { latitude: 0 },
+    { summary: { min: 0 } },
+  ]) {
+    localStorage.setItem('aotp:travel', JSON.stringify({ ...trip, ...change }))
+    expect(readTrip()).toBeUndefined()
+  }
+  localStorage.setItem('aotp:travel', '{')
+  expect(readTrip()).toBeUndefined()
+  expect(saveTrip(trip)).toBe(true)
+  expect(readTrip()).toEqual(trip)
+  expect(saveTrip({ ...trip, items: [] })).toBe(false)
+  expect(readTrip()).toEqual(trip)
+  expect(deleteTrip()).toBe(true)
+  expect(readTrip()).toBeUndefined()
 })

@@ -1,11 +1,13 @@
 import { question } from '../shared/intent'
 import { interpretPrompt, extractIntent } from './interpret'
 import { outfitRequest } from '../shared/outfit'
+import { travelRequest } from '../shared/travel'
 import { extract, model, prompt } from './model'
 
 type Bindings = { AI?: Pick<Ai, 'run'>; OUTFIT_LIMIT?: RateLimit }
 const maxBytes = 1024
 const timeoutMs = 15000
+const advice = outfitRequest.or(travelRequest)
 
 function reply(status: number, code: string) {
   return Response.json(
@@ -32,7 +34,7 @@ async function readBrief(request: Request, interpret: boolean) {
       bytes.set(value, size)
       size += value.length
     }
-    const parsed = (interpret ? question : outfitRequest).safeParse(
+    const parsed = (interpret ? question : advice).safeParse(
       JSON.parse(new TextDecoder().decode(bytes.subarray(0, size))),
     )
     return parsed.success ? parsed.data : reply(400, 'INVALID')
@@ -41,7 +43,7 @@ async function readBrief(request: Request, interpret: boolean) {
   }
 }
 
-async function handle(request: Request, env: Bindings, interpret: boolean) {
+function validateRequest(request: Request, interpret: boolean) {
   if (request.method !== 'POST') return reply(405, 'METHOD')
   if (request.headers.get('origin') !== new URL(request.url).origin)
     return reply(403, 'ORIGIN')
@@ -50,8 +52,11 @@ async function handle(request: Request, env: Bindings, interpret: boolean) {
     'application/json'
   )
     return reply(415, 'FORMAT')
-  const brief = await readBrief(request, interpret)
-  if (brief instanceof Response) return brief
+  return readBrief(request, interpret)
+}
+
+type Brief = Exclude<Awaited<ReturnType<typeof readBrief>>, Response>
+async function handle(brief: Brief, env: Bindings) {
   if (!env.AI || !env.OUTFIT_LIMIT) return reply(503, 'UNAVAILABLE')
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = Symbol('timeout')
@@ -94,10 +99,16 @@ export default {
     const interpret = path === '/api/interpret'
     if (!interpret && path !== '/api/advice') return reply(404, 'NOT_FOUND')
     const start = Date.now()
-    const response = await handle(request, env, interpret)
+    const brief = await validateRequest(request, interpret)
+    const response =
+      brief instanceof Response ? brief : await handle(brief, env)
     console.info(
       JSON.stringify({
-        event: interpret ? 'interpret' : 'outfit',
+        event: interpret
+          ? 'interpret'
+          : 'purpose' in brief
+            ? brief.purpose
+            : 'advice',
         status: response.status,
         ms: Date.now() - start,
       }),

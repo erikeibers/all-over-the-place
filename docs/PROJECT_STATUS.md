@@ -1,6 +1,86 @@
 # Estado do projeto
 
-24/12/2026 · Fase 07 concluída · AOTP-005 e AOTP-006 · [Aplicação na Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+25/12/2026 · Fase 09 concluída localmente · AOTP-007 e AOTP-008 ainda não publicadas · [Aplicação na Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+
+## AOTP-008d · compartilhamento e cópia · 25/12/2026
+
+[Fase 09](ROADMAP.md) · RF17–18 verificados localmente. [Uso](../README.md#prévia-de-compartilhamento) e [arquitetura](ARCHITECTURE.md#compartilhamento-da-aotp-008d). Próxima ação — planejar a [AOTP-009](BACKLOG.md#a-fazer), fase 10, sem bloqueio local.
+
+- AC08–09 — com histórico, conversa, mala e coordenadas simulados, as APIs receberam exatamente a prévia, sem consulta adicional. A cópia preservou o texto anterior à resposta tardia da IA.
+- AC10–12 — Web Share e Clipboard simulados. Uma chamada por confirmação, cancelamento sem cópia, recusa com opção de cópia, confirmação após resolução e seleção por teclado quando a cópia falha. Verificadas ausência das APIs e recusa por canShare.
+- AC13 — Escape, retorno de foco e axe sem violações detectadas nos diálogos testados nos três navegadores. Chromium com quatro avisos, nos temas claro e escuro, pt-BR e en, a 320, 768 e 1440 px. Sem sobreposição com o chat. No Pages local, as 12 combinações passaram com zero POST.
+- Cinco testes Vitest e nove execuções Playwright focadas passaram. A primeira regressão foi interrompida após falha de sincronização do foco do chat e recompilação durante a execução. Ajustado o teste para aguardar o foco. Seis repetições passaram. Nova rodada completa aprovada com `npm run check` (101 Vitest e 81 Playwright), `npm run build:ai` e `npm run build:pages`.
+- Sem envio ou cópia real, IA remota, CI remota ou publicação. Permanecem sem verificação nativa o compartilhamento e a cópia em dispositivo físico. Revisão manual com leitor de tela na AOTP-009.
+
+## AOTP-008c · prévia de compartilhamento · 25/12/2026
+
+[Fase 09](ROADMAP.md) · [Prévia bilíngue](../README.md#prévia-de-compartilhamento) no cartão de roupa. Envio, cópia e revisão final tratados na 008d.
+
+- AC07 — conferidos zeros, campos ausentes, hoje sem previsão com amanhã disponível e origem das peças. Em Chromium com falha 503 simulada após dez minutos, a prévia indicou dados desatualizados e preservou a hora local do último sucesso.
+- AC08–09 na prévia — texto estável com resposta tardia da IA simulada, atualizado na reabertura e descartado ao trocar idioma ou cidade. Com histórico, mala e conversa simulados no Chromium, o texto excluiu esses dados e as coordenadas. Abrir não alterou o armazenamento nem gerou consultas.
+- AC13 parcial — teclado, Escape, retorno de foco e axe sem violações detectadas no diálogo em Chromium, Firefox e WebKit. Sem transbordamento em Chromium a 320, 768 e 1440 px nos dois temas e idiomas. Revisadas capturas em português a 320 px e inglês a 1440 px.
+- Passaram dois testes Vitest e três execuções Playwright focadas, `npm run check` (98 Vitest e 75 Playwright), `npm run build:ai` e `npm run build:pages`. Cenário de privacidade repetido no build estático local com zero POST.
+- Não executados leitor de tela manual, dispositivos físicos, CI remota, inferência real ou publicação. Sem bloqueio local para 008d.
+
+## AOTP-008b · avisos no dashboard · 25/12/2026
+
+[Fase 09](ROADMAP.md) · RF17 verificado localmente. [Painel bilíngue](../README.md#avisos-no-dashboard) entre os indicadores e a sugestão de roupa. Sem bloqueio para 008c.
+
+- AC04–06 — verificados estados de cobertura, período único e agrupado, hora repetida em Nova York (01:00 GMT-4 e 01:00 GMT-5), meia-noite em Denver, troca de cidade e idioma, expiração e recuperação após 503. Uma consulta de previsão por cidade no cenário de troca de idioma.
+- AC13 parcial — axe sem violações detectadas no painel nos três navegadores. Revisão visual com dados simulados em Chromium a 1440, 768 e 320 px nos temas claro e escuro, em português e inglês. Ajustada a grade para quatro avisos no desktop. Pages local com quatro ocorrências e zero POST. Controles de compartilhamento pendentes.
+- Aprovados 11 testes focados do módulo e seis execuções Playwright focadas. Passaram `npm run check` (96 Vitest e 72 Playwright em Chromium, Firefox e WebKit), `npm run build:ai` e `npm run build:pages`. Sem nova dependência, inferência real ou publicação. Não executados leitor de tela manual, aparelhos físicos ou CI remota.
+
+## AOTP-008a · regras de avisos · 25/12/2026
+
+[Fase 09](ROADMAP.md) · RF17. A função pura `deriveAlerts(hourly, now)` recebe o instante em milissegundos e devolve cobertura e períodos em segundos Unix. Para duplicatas, mantém o primeiro registro com código reconhecido ou probabilidade válida. [Regras e limiares](../README.md#avisos-no-dashboard).
+
+Passaram nove testes focados e a verificação de tipos. AC01–03 e lógica de AC04 verificados. Sem bloqueio para 008b, que inclui apresentação de AC04 e horários no fuso do destino. Sem alteração visual, nova dependência, consulta externa ou persistência no módulo.
+
+Regressão local aprovada em Node 24.21.0 com `npm run check` (94 Vitest e 66 Playwright em Chromium, Firefox e WebKit), `npm run build:ai` e `npm run build:pages`. Os testes de navegador cobrem fluxos existentes. Sem inferência remota ou publicação.
+
+## AOTP-008 · planejamento de avisos e compartilhamento · 25/12/2026
+
+[Fase 09](ROADMAP.md) planejada, sem implementação iniciada. RF17–18 organizados em quatro incrementos e 13 critérios no [backlog](BACKLOG.md#atual). Conferidos contrato horário, fuso, cartão de vestuário, rotas e suporte alternativo à cópia. Janela de 24 horas, corte de 50% e conteúdo compartilhável são propostas de produto. Sem bloqueio para 008a. Testes funcionais e builds ficam para a implementação.
+
+## AOTP-007d · salvamento e revisão · 25/12/2026
+
+[Fase 08](ROADMAP.md) · RF16 · [Matriz de aceite](BACKLOG.md#matriz-de-aceite) · [ADR-014](adr/README.md). Uma mala por origem e perfil do navegador. Nenhuma dependência ou migração nova.
+
+- AC11–12 — verificados salvamento e atualização explícitos, recarga com e sem gravação, substituição confirmada ou cancelada, troca de idioma, registros inválidos e uso em memória com aviso na falha. Testada recusa de atualização e exclusão quando outra aba já alterou os dados.
+- AC13 — exclusão individual preservou histórico e preferências. Limpeza global removeu os dados próprios. Ambas preservaram uma chave externa após recarga.
+- AC14 — teclado, foco, chat, dois idiomas e temas, sem violações detectadas pelo axe na lista salva em Chromium, Firefox e WebKit. Revisão visual em Chromium a 320, 768 e 1440 px com IA simulada e Pages local. No Pages, salvar, reabrir, atualizar e excluir gerou zero POST.
+- Aprovados 29 testes focados e nove execuções Playwright focadas. Passaram `npm run check` (85 Vitest e 66 Playwright), `npm run build:ai` e `npm run build:pages`. Sem bloqueio local para AOTP-008.
+- Não executados CI remota, dispositivos físicos, leitor de tela manual ou publicação. A revisão manual de acessibilidade continua na AOTP-009. A ativação pública depende de autorização, validação bilíngue da IA real, medição de consumo e revisão de licenças e tratamento de dados.
+
+## AOTP-007c · seleção da mala por IA · 25/12/2026
+
+[Fase 08](ROADMAP.md) · RF16 continua em andamento. [ADR-013](adr/README.md) e [contrato](ARCHITECTURE.md). A mala usa regras locais desde o envio e aceita apenas itens validados no cliente e no Worker. Nenhuma dependência nova ou persistência.
+
+- AC05 e AC07–08 — binding simulado em português e inglês, básicos sem cobertura, corpo agregado, logs sem conteúdo, limites de origem, tamanho, faixas e campos extras. Rejeitados IDs repetidos, incompatíveis ou ausentes e texto livre.
+- AC09–10 — verificados 429, 503, timeout, preservação de marcações e descarte de respostas atrasadas ao mudar datas ou cidade. Chromium em 320, 768 e 1440 px com seleção simulada e Pages local. A contagem inicial do dashboard incluía vestuário. Conferidos por finalidade um POST de mala e dois de vestuário (um por idioma), zero POST no Pages.
+- Passaram 41 testes focados e o cenário de troca de cidade nos três navegadores. Corrigido uso de Promise.withResolvers nos testes para manter ES2023. Passaram `npm run check` (82 Vitest e 57 Playwright em Chromium, Firefox e WebKit), `npm run build:ai` e `npm run build:pages`.
+- Sem bloqueio para 007d. Não executados leitor de tela manual, dispositivos físicos, CI remota, publicação ou inferência real. Antes de ativar externamente, obter autorização para validar o modelo e consumo nos dois idiomas e revalidar licenças e tratamento de dados.
+
+## AOTP-007b · mala local · 25/12/2026
+
+[Fase 08](ROADMAP.md) · [RF16](PRD.md) em andamento. Painel bilíngue no dashboard com regras locais, progresso em memória e cobertura calculada pela 007a. Ver [arquitetura](ARCHITECTURE.md) e [uso](../README.md#preparar-a-mala).
+
+- AC02, AC04 e AC06 — foco e erro por campo, previsão de 6/9 dias com duas lacunas e recuperação de 503 para 200. Verificados também básicos sem previsão, combinação de extremos, chuva, teclado, troca de idioma, descarte ao editar ou mudar a cidade e uma única consulta de previsão. Axe sem violações detectadas no painel expandido.
+- Passaram 16 testes focados do módulo e seis execuções Playwright focadas. Regressão aprovada com `npm run check` (69 Vitest e 54 Playwright em Chromium, Firefox e WebKit), `npm run build:ai` e `npm run build:pages`.
+- Chromium no Pages local em 1440, 768 e 320 px, com revisão visual, troca de tema e idioma, recolhimento e reabertura sem perder marcações e zero POST. A primeira tentativa de simulação atingiu a geocodificação pública com o termo de teste Sa. Corrigida a interceptação no roteiro local e repetida a validação com dados simulados.
+- Sem dependência nova, persistência, inferência real ou publicação. Leitor de tela manual e dispositivos físicos não testados nesta etapa. Sem bloqueios para 007c. AC07, AC09 e AC10 ainda dependem da integração com IA.
+
+## AOTP-007a · intervalo e cobertura · 25/12/2026
+
+[Fase 08](ROADMAP.md) · [RF16](PRD.md). A função `travelCoverage` recebe ida e volta inclusivas em AAAA-MM-DD, previsão validada e instante em milissegundos. Retorna campo e motivo do erro ou total de dias, datas cobertas, faixas sem dados e resumo opcional. Compartilha com o dashboard a conversão dos registros diários pelo meio-dia do destino. Para cada data entre hoje e hoje + 6, vale o primeiro registro com temperaturas válidas e coerentes. Chuva desconhecida permanece nula.
+
+Passaram os 14 testes focados e a verificação de tipos. AC01 e AC03 verificados. Para AC02, AC04 e AC05 foram verificadas as regras de datas, lacunas e ausência de cobertura. Foco, apresentação e resposta da IA dependem de 007b e 007c. Sem bloqueio para 007b.
+
+Regressão local aprovada em Node 24.21.0 com `npm run check` (67 Vitest, incluindo os 14 focados, e 48 Playwright em Chromium, Firefox e WebKit), `npm run build:ai` e `npm run build:pages`. Sem nova interface, dependências, inferência remota ou publicação.
+
+## AOTP-007 · planejamento da mala · 25/12/2026
+
+[Fase 08](ROADMAP.md) aberta no [backlog](BACKLOG.md#atual), sem implementação iniciada. RF16 detalhado em quatro incrementos e 14 critérios. Conferidos o recorte de sete dias do dashboard, o contrato atual de vestuário, a intenção de viagem no chat e a limpeza local. As escolhas de escopo estão propostas no backlog. Sem bloqueio para 007a. Testes funcionais e builds ficam para a implementação. Inferência real e publicação continuam dependentes de autorização.
 
 ## Automação de publicação · 24/12/2026
 
@@ -70,4 +150,4 @@ Opção A aprovada. Repositório público em [erikeibers/all-over-the-place](htt
 
 ## Próxima ação
 
-Sem bloqueio conhecido. Após autorização, executar [AOTP-007](BACKLOG.md) com $implementar, fase 08 do [roadmap](ROADMAP.md). Revalidar planos gratuitos, licença de portfólio, atribuições e modelo antes da ativação externa. Não publicar sem autorização.
+Executar `$implementar AOTP-008c` conforme os [incrementos](BACKLOG.md#incrementos-da-aotp-008). Preparar texto e prévia acessível da previsão e do look, sem envio.

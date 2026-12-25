@@ -1,0 +1,159 @@
+.trip {
+  padding: 12px clamp(16px, 3vw, 24px);
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.trip h3 button {
+  width: 100%;
+  justify-content: start;
+  min-height: 44px;
+  font-size: 18px;
+  border-radius: 12px;
+}
+.trip svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.trip svg:last-child {
+  margin-left: auto;
+}
+.trip [aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+#trip-body {
+  padding: 6px 0 12px;
+}
+.trip form,
+.trip-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+.trip form {
+  margin-top: 16px;
+  align-items: end;
+}
+.trip input[type='date'],
+.trip-items label {
+  border-radius: 14px;
+  background: #ffffff10;
+  min-height: 46px;
+  padding: 10px 12px;
+}
+.trip input[type='date'] {
+  color-scheme: dark;
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+}
+.trip input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.trip [aria-invalid='true'] {
+  border-color: var(--accent);
+}
+.trip form button {
+  background: var(--accent);
+  color: #252344;
+  min-height: 46px;
+  padding: 8px 16px;
+}
+.trip form button:hover {
+  background: white;
+}
+#trip-error,
+.trip-progress {
+  color: var(--accent);
+  margin-top: 14px;
+}
+.packing {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.packing p {
+  margin-top: 6px;
+}
+.trip-progress,
+.trip-items label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trip-progress {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 14px;
+}
+.packing fieldset {
+  min-width: 0;
+  margin-top: 16px;
+}
+.packing legend {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.trip-items label {
+  cursor: pointer;
+}
+.trip-items input {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+}
+.trip-items label:has(:checked) {
+  background: #ffe0ae26;
+}
+.trip-items :checked + span {
+  text-decoration: line-through;
+}
+.trip .trip-note {
+  margin: 16px 0 12px;
+  color: #ecf2ff;
+  font-size: 14px;
+}
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.trip-actions button {
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  min-height: 44px;
+}
+.trip-actions button:first-child {
+  background: var(--accent);
+  color: #252344;
+}
+.trip-actions button:first-child:hover {
+  background: white;
+}
+.trip-actions button:first-child svg {
+  color: inherit;
+}
+.saved-trip.glass {
+  margin: 16px auto;
+  background: var(--surface);
+  padding-block: 14px;
+}
+.saved-trip summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+.saved-trip summary svg {
+  display: inline;
+  margin-inline: 6px;
+}
+.saved-trip .packing {
+  margin: 12px 0 6px;
+}
