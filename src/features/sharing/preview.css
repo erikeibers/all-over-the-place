@@ -13,6 +13,7 @@
   margin: auto;
   width: min(30rem, 92vw);
   max-height: 90dvh;
+  scroll-padding-block: 12px;
   padding: clamp(16px, 4vw, 26px);
   background: #17233e;
   color: white;

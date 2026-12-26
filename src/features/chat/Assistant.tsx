@@ -29,6 +29,7 @@ export default function Assistant({
   const client = useQueryClient()
   const { t, i18n } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
+  const opener = useRef<Element | null>(null)
   const field = useRef<HTMLInputElement>(null)
 
   const log = useRef<HTMLDivElement>(null)
@@ -147,6 +148,7 @@ export default function Assistant({
     }
   }
   function open() {
+    if (!dialog.current?.open) opener.current = document.activeElement
     dialog.current?.showModal()
     field.current?.focus()
   }
@@ -163,11 +165,20 @@ export default function Assistant({
         ref={dialog}
         className="assistant glass"
         aria-labelledby="chat-title"
-        onClose={() =>
+        onClose={(event) => {
+          // O foco pode ter avançado antes da entrega do evento close.
+          if (event.currentTarget.open) return
+          const previous = opener.current
+          opener.current = null
+          if (
+            document.activeElement !== document.body &&
+            document.activeElement !== previous
+          )
+            return
           document
             .querySelector<HTMLButtonElement>('.chat-launch')
             ?.focus({ preventScroll: true })
-        }
+        }}
       >
         <div className="chat-top">
           <CloudSun aria-hidden="true" />

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-async function setup(page: Page) {
+async function setup(page: Page, firstCity = 'São Paulo') {
   await page.clock.setFixedTime(new Date('2026-12-25T02:45:00Z'))
   await page.route('https://geocoding-api.open-meteo.com/**', (route) =>
     route.fulfill({
@@ -9,7 +9,7 @@ async function setup(page: Page) {
         results: [
           {
             id: 1,
-            name: 'São Paulo',
+            name: firstCity,
             country: 'Brasil',
             latitude: -23,
             longitude: -46,
@@ -236,6 +236,19 @@ test('prévia mostra só o dia local e devolve o foco sem consultar serviços', 
   })
   await trigger.press('Enter')
   await expect(dialog).toContainText('São Paulo, Brasil')
+  await page.setViewportSize({ width: 320, height: 450 })
+  await page.keyboard.press('Tab')
+  await expect(dialog.locator('.preview-actions button').first()).toBeFocused()
+  const focusGap = () =>
+    dialog.evaluate((el) => {
+      const bounds = el.getBoundingClientRect()
+      const focused = document.activeElement!.getBoundingClientRect()
+      return Math.min(focused.top - bounds.top, bounds.bottom - focused.bottom)
+    })
+  await expect.poll(focusGap).toBeGreaterThanOrEqual(7)
+  await page.keyboard.press('Shift+Tab')
+  await expect(dialog.locator('.preview-heading button')).toBeFocused()
+  await expect.poll(focusGap).toBeGreaterThanOrEqual(7)
   await expect(dialog).toContainText(
     'Hoje · Mínima 0°C · Máxima 5°C · Chance de precipitação 0%',
   )
@@ -420,6 +433,77 @@ test('falha da previsão não gera mala e permite tentar novamente', async ({
   await page.getByRole('button', { name: 'Preparar a mala' }).click()
   await expect(page.getByLabel('Ida', { exact: true })).toBeVisible()
 })
+test('nomes longos e controles cabem nas telas e diálogos com ampliação', async ({
+  page,
+  browserName,
+}) => {
+  // A matriz completa roda no Chromium. Os demais exercitam o caso crítico.
+  test.setTimeout(90000)
+  const city = 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch'
+  await setup(page, city)
+  await page.route('**/api/advice', (route) => route.fulfill({ status: 503 }))
+  await page.setViewportSize({ width: 320, height: 640 })
+  await makeTrip(page, city)
+  const overflowing = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((n) => n.scrollWidth > n.clientWidth + 1)
+          .map((n) => n.className || n.tagName),
+      )
+  for (const language of ['pt-BR', 'en']) {
+    if (language === 'en') await page.locator('.lang').click()
+    await expect(page.locator('.result h2')).toContainText(city)
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      for (const width of browserName === 'chromium'
+        ? [320, 768, 1440]
+        : [768]) {
+        await page.setViewportSize({ width, height: 800 })
+        for (const zoom of width === 320 ? [1] : [1, 2]) {
+          await page.evaluate((z) => {
+            document.body.style.zoom = String(z)
+          }, zoom)
+          const state = [language, colorScheme, width, zoom].join('-')
+          expect
+            .soft(
+              await overflowing(
+                'html, .result, .metrics, .metrics > div, .trip, .days, .days li, header, .outfit',
+              ),
+              state,
+            )
+            .toEqual([])
+          for (const trigger of [
+            '.history-trigger',
+            '.preview-trigger',
+            '.chat-launch',
+          ]) {
+            await page.locator(trigger).press('Enter')
+            const dialog = page.getByRole('dialog')
+            await expect(dialog).toBeVisible()
+            expect
+              .soft(await overflowing('dialog[open]'), state + trigger)
+              .toEqual([])
+            // O evento close pode ocorrer depois da restauração nativa do foco.
+            const closing = await dialog.evaluateHandle((element) => ({
+              closed: new Promise<void>((resolve) => {
+                element.addEventListener('close', () => resolve(), {
+                  once: true,
+                })
+              }),
+            }))
+            await page.keyboard.press('Escape')
+            await closing.evaluate(({ closed }) => closed)
+            await closing.dispose()
+            await expect(page.locator(trigger)).toBeFocused()
+          }
+        }
+      }
+    }
+  }
+})
+
 async function makeTrip(page: Page, city = 'São Paulo') {
   await choose(page, city)
   await page.locator('#trip-title').press('Enter')
@@ -540,6 +624,17 @@ test('exclusão individual e limpeza global da mala preservam dados de terceiros
   await expect(page.locator('.saved-trip')).toHaveCount(0)
   expect(await other()).toEqual(before)
   await save()
+  const snapshot = () => page.evaluate(() => ({ ...localStorage }))
+  const saved = await snapshot()
+  expect(saved['aotp:travel']).toBeTruthy()
+  expect(saved['aotp:settings']).toBeTruthy()
+  expect(saved['aotp:history']).toBeTruthy()
+  await page.getByRole('button', { name: 'Histórico de pesquisas' }).click()
+  await page.getByRole('button', { name: 'Limpar dados locais' }).click()
+  await page.getByRole('button', { name: 'Cancelar' }).click()
+  await page.reload()
+  await expect(page.locator('.saved-trip')).toHaveCount(1)
+  expect(await snapshot()).toEqual(saved)
   await page.getByRole('button', { name: 'Histórico de pesquisas' }).click()
   await page.getByRole('button', { name: 'Limpar dados locais' }).click()
   await page.getByRole('button', { name: 'Sim, apagar' }).click()
@@ -547,15 +642,51 @@ test('exclusão individual e limpeza global da mala preservam dados de terceiros
   await page.reload()
   await expect(page.locator('.saved-trip')).toHaveCount(0)
   expect(await other()).toEqual([null, null, 'retained'])
+  await expect(
+    page.getByRole('button', { name: 'Automático', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
   expect(
     await page.evaluate(() => localStorage.getItem('aotp:travel')),
   ).toBeNull()
 })
 
+for (const failure of [429, 503, 'timeout'] as const) {
+  test(`busca, roupa e interpretação locais com falha de IA ${failure}`, async ({
+    page,
+  }) => {
+    await setup(page)
+    const calls: string[] = []
+    await page.route('**/api/{advice,interpret}', (route) => {
+      const request = route.request()
+      calls.push(request.method() + ' ' + new URL(request.url()).pathname)
+      return failure === 'timeout'
+        ? route.abort('timedout')
+        : route.fulfill({ status: failure })
+    })
+    await choose(page, 'Santos')
+    await expect(page.locator('.degrees')).toContainText('22°C')
+    await expect(page.locator('.outfit')).toContainText('Sugestão local')
+    await expect(page.locator('.outfit')).toContainText('Camiseta')
+    const bar = page.getByRole('combobox')
+    await bar.fill('Vai chover amanhã?')
+    await bar.press('Enter')
+    await expect(page.getByRole('log')).toContainText('Interpretação local')
+    await expect(page.locator('.hours li')).toHaveCount(24)
+    expect(calls).toEqual(['POST /api/advice', 'POST /api/interpret'])
+  })
+}
+
 test('dashboard preserva previsão sem ar e muda de cidade', async ({
   page,
 }) => {
   await setup(page)
+  let forecasts = 0
+  let air = 0
+  page.on('request', (request) => {
+    const host = new URL(request.url()).hostname
+    if (host === 'api.open-meteo.com') forecasts++
+    if (host === 'air-quality-api.open-meteo.com') air++
+  })
   const fallback = page.waitForResponse('**/api/advice')
   await choose(page, 'São Paulo')
   expect((await fallback).status()).toBe(503)
@@ -567,9 +698,20 @@ test('dashboard preserva previsão sem ar e muda de cidade', async ({
   await expect(page.locator('.days li').first()).toContainText('Hoje')
   await expect(page.locator('.metrics')).toContainText('06:00')
   await expect(page.locator('.metrics')).toContainText('0 km/h')
-  await expect(
-    page.getByRole('button', { name: 'Recarregar qualidade do ar' }),
-  ).toBeVisible()
+  const retryAir = page.getByRole('button', {
+    name: 'Recarregar qualidade do ar',
+  })
+  await expect(retryAir).toBeVisible()
+  await page.route(
+    'https://air-quality-api.open-meteo.com/**',
+    (route) => route.fulfill({ json: { current: { us_aqi: 0 } } }),
+    { times: 1 },
+  )
+  await retryAir.click()
+  await expect(page.locator('.air')).toContainText('0 US AQI')
+  await expect(retryAir).toHaveCount(0)
+  await expect(page.locator('.degrees')).toContainText('0°C')
+  expect({ forecasts, air }).toEqual({ forecasts: 1, air: 2 })
   await choose(page, 'Santos')
   await expect(page.locator('.outfit')).toContainText('Camiseta')
   await expect(page.locator('.outfit')).not.toContainText('Blusa térmica')
@@ -662,6 +804,11 @@ test('histórico continua na memória quando o navegador bloqueia localStorage',
   await expect(page.getByText(/Armazenamento indisponível/)).toBeVisible()
   await page.getByRole('button', { name: 'Histórico de pesquisas' }).click()
   await expect(page.locator('.recall')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Limpar dados locais' }).click()
+  await page.getByRole('button', { name: 'Sim, apagar' }).click()
+  await expect(page.getByText(/Armazenamento indisponível/)).toBeVisible()
+  await page.getByRole('button', { name: 'Histórico de pesquisas' }).click()
+  await expect(page.locator('.recall')).toHaveCount(0)
 })
 
 test('assistente preserva contexto entre rotas, esclarece cidade e responde nos dois idiomas', async ({
@@ -718,8 +865,13 @@ test('assistente aceita intenção validada e recupera de 429', async ({
   await setup(page)
   await page.route('**/api/interpret', (route) => {
     const body = route.request().postDataJSON()
-    if (body.text === 'Qual a capital do Brasil?')
+    if (body.text === 'Qual a capital do Brasil?') {
+      expect(body).toEqual({
+        text: 'Qual a capital do Brasil?',
+        language: 'pt-BR',
+      })
       return route.fulfill({ status: 429 })
+    }
     expect(body).toEqual({
       text: 'Is Santos good for hiking today?',
       language: 'pt-BR',

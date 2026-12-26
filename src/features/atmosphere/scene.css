@@ -176,6 +176,11 @@
   background: linear-gradient(#0b183955, transparent);
 }
 .page:has(.landscape[data-phase]) h1 {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: var(--glass);
   text-shadow:
     0 2px 8px #0b194dbb,
     0 0 24px #0b194dba;

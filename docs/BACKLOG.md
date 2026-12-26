@@ -4,16 +4,47 @@ Mover cada linha entre seções, mantendo ID. P0 desbloqueia outras entregas, P1
 
 ## Atual
 
-Nenhuma tarefa em execução. Próximo passo — planejar a AOTP-009.
-
-## A fazer
-
-| ID       | Prioridade | Aceite                                                                     | Evidência esperada                                                                                        |
-| -------- | ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| AOTP-009 | P2         | RF19–20, RNF01–12. Revisar UI, dados, segurança, desempenho e resiliência. | Relatório por navegador, axe, teclado, leitor de tela, Lighthouse, testes de falha e auditoria do bundle. |
-| AOTP-010 | P2         | Revalidar RF01–20 e RNF01–12. Confirmar licenças, custos e documentação.   | Checklist de release, instalação limpa e suíte completa. Não publicar.                                    |
+Sem tarefas de implementação abertas para a candidata 1.0. Publicação depende de autorização.
 
 ## Concluídas
+
+- AOTP-010 · P2 · [Revisão da versão 1.0](AOTP-010.md). RF01–20 e RNF01–12 revisados com ressalva de acessibilidade. Custos, licenças, instalação limpa, suíte e documentação conferidos. Sem publicação.
+
+### AOTP-009 · Qualidade e privacidade
+
+[Fase 10](ROADMAP.md) · P2 · RF19–20 e RNF01–12 do [PRD](PRD.md). Fases 04–09 disponíveis em `fee2704`. Objetivo — permitir consultar a previsão, preparar uma mala e controlar os dados locais mesmo com falhas parciais. AC01–04 e AC07–11 verificados localmente. AC05–06 dispensados pelo responsável. AC12 aceito com ressalva em 26/12/2026.
+
+#### Sequência e dependências
+
+1. **009a · Resiliência concluída.** O resumo de `travel/coverage.ts` passa por `useTravelAdvice`, POST /api/advice, `worker/index.ts`, `worker/model.ts` e validação em `shared/travel.ts`. A falha observada no deploy foi reproduzida com IA simulada. [Evidências](PROJECT_STATUS.md#aotp-009a--resiliência--25122026).
+2. **009b · Interface e acessibilidade.** Usar estados de sucesso e falha de 009a em Search, Result, comparação, chat, mala, avisos e prévia. Seguir o [design](DESIGN_SYSTEM.md). Traduções, temas e movimento verificados. Corrigidos o foco na nova tentativa e os recortes na comparação e na prévia. Zoom nativo revalidado. Validação da fala dispensada conforme [roteiro e evidências](PROJECT_STATUS.md#aotp-009b--interface-e-acessibilidade--25122026).
+3. **009c · Dados e segurança concluída.** [Evidências e limites da revisão local](PROJECT_STATUS.md#aotp-009c--dados-e-segurança--26122026).
+4. **009d · Desempenho concluído.** [Medições mobile](PROJECT_STATUS.md#aotp-009d--desempenho--26122026). Repetir se o cliente mudar.
+5. **009e · Regressão e relatório concluídos com ressalva.** [Resultados por critério, falhas e dispensa](AOTP-009.md).
+
+#### Matriz de aceite da AOTP-009
+
+| ID   | Etapa e requisito         | Dado                                                                  | Quando                                                                                              | Então                                                                                                                                                                        | Teste e evidência                                                                                           |
+| ---- | ------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| AC01 | 009a · RNF06              | pt-BR e en, 4/5 dias cobertos, chuva 70%                              | Simular seleção completa de 16–20 °C e 12–24 °C                                                     | Worker aceita respectivamente 9 e 12 itens únicos, com básicos e uma escolha por grupo                                                                                       | Vitest do Worker, HTTP 200 e IDs validados                                                                  |
+| AC02 | 009a · RF20, RNF06        | 12–24 °C do AC01 e item marcado durante a espera                      | Modelo retorna só 9 dos 12 itens                                                                    | Worker responde 502. Nos dois idiomas a lista local completa mantém marcação e identifica a origem, sem repetição automática                                                 | Vitest do Worker e componente, comparar itens antes e depois e contar um POST                               |
+| AC03 | 009a · RF20, RNF06        | Busca por nome, pergunta e previsão com IA limitada, ausente ou lenta | Simular 429, 503 e timeout                                                                          | Busca, previsão, interpretação local e roupa por regras continuam utilizáveis. Pages funciona sem POST de IA                                                                 | Vitest e Playwright com interceptação e contagem por rota                                                   |
+| AC04 | 009a · RF20               | Busca vazia, consulta pendente e dados já exibidos                    | Falhar ar, atualização da previsão ou segunda cidade e tentar novamente                             | Distinguir espera, vazio e erro. Preservar dados válidos, sinalizar desatualização e recuperar a consulta afetada                                                            | Playwright com relógio controlado, sequência 503 e 200                                                      |
+| AC05 | 009b · RNF01–02           | 320, 768 e 1440 px, textos longos, dois temas e idiomas               | Percorrer telas e diálogos com zoom padrão e ampliado                                               | Controles acessíveis sem sobreposição ou rolagem horizontal indevida. Contraste mínimo 4,5:1 para texto normal e 3:1 para texto grande e controles                           | Playwright, capturas e medições manuais em cenários claros e escuros                                        |
+| AC06 | 009b · RNF02              | Fluxos principais, diálogos e erros                                   | Usar teclado e leitor de tela para buscar, comparar, conversar, marcar, compartilhar e apagar dados | Verificar WCAG 2.2 AA aplicável, nomes, anúncios, ordem e visibilidade do foco, Escape e retorno ao acionador                                                                | axe nos três navegadores e roteiro manual com leitor, sistema, versões e achados                            |
+| AC07 | 009b · RF19, RNF08, RNF12 | Cidade selecionada e efeitos ativos                                   | Mudar idioma, tema manual ou automático, pausa e redução pelo sistema                               | Manter destino, chaves equivalentes e interface traduzida inclusive erros. Pausa ou redução interrompe efeitos dispensáveis                                                  | Vitest para chaves, Playwright e inspeção visual de ambos os idiomas                                        |
+| AC08 | 009c · RF19, RNF10        | Histórico, preferências, mala e chave de terceiros                    | Cancelar ou confirmar limpeza, recarregar e repetir com armazenamento bloqueado                     | Cancelar preserva dados. Confirmar remove só dados próprios e restaura padrões. Sem armazenamento, operar em memória e informar falha de gravação                            | Vitest e Playwright com inspeção das chaves e recarga                                                       |
+| AC09 | 009c · RNF04, RNF11       | Requisições de interpretação, roupa e mala                            | Simular origem indevida, excesso de tamanho, formato inválido e sucesso                             | Rejeitar entradas inválidas antes da IA. Medir contagens, latência e categorias de falha sem conteúdo pessoal                                                                | Testes do Worker com contagem de chamadas e verificação de campos dos logs                                  |
+| AC10 | 009c · RNF04, RNF05       | Git, artefatos cliente, histórico e conversa de teste                 | Auditar arquivos, rede, prévia e configuração de cota                                               | Sem credenciais no Git ou cliente, sem histórico ou conversa no compartilhamento. Só a pergunta atual pode seguir para interpretação. Manter custo zero e contingência local | Revisão sem imprimir valores, testes de privacidade e evidência do plano gratuito e limites                 |
+| AC11 | 009d · RNF03              | Build local com perfil mobile e condições fixas                       | Medir entrada e dashboard três vezes cada                                                           | Mediana de desempenho ≥ 90 por tela. Invalidar medições do dashboard que retornem à entrada                                                                                  | Lighthouse, seis notas, medianas, versões, cache, rede, CPU, estado visível e tamanhos JS/CSS brutos e gzip |
+| AC12 | 009e · RNF07, RNF09       | Revisão candidata com AC01–11 verificados                             | Executar `npm run check`, depois `npm run build:ai` e `npm run build:pages`                         | Formatação, lint, tipos, testes e builds passam. Fluxos principais passam em Chromium, Firefox e WebKit                                                                      | Relatório por navegador e comando, falhas e reexecuções                                                     |
+
+**Limites.** Usar dados simulados apenas em testes. Não flexibilizar a validação para aceitar listas incompletas. AC02 comprova a contingência, não a qualidade do modelo remoto. Registrar a taxa de falhas da amostra separadamente. Novas inferências reais exigem autorização. Sem mudança de provedor, serviço pago, publicação ou lançamento. Revisão final de licenças e custos na AOTP-010.
+
+- AOTP-009d — AC11. [Lighthouse mobile](../README.md#lighthouse-mobile) revalidado na [009e](AOTP-009.md) com medianas de 100 na entrada e 95 no dashboard.
+
+- AOTP-009c — AC08–10. [Worker](../worker/requests.test.ts), [armazenamento](../src/features/localData.test.ts) e [dashboard](../tests/e2e/dashboard.spec.ts).
+- AOTP-009a — AC01–04. [Worker](../worker/advice.test.ts), [mala](../src/features/travel/Trip.test.tsx), [carregamento e recuperação](../tests/e2e/base.spec.ts) e [contingência no dashboard](../tests/e2e/dashboard.spec.ts).
 
 ### AOTP-008 · Avisos e compartilhamento
 

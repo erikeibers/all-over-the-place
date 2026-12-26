@@ -94,6 +94,35 @@ Em Linux limpo, use npx playwright install --with-deps chromium firefox webkit. 
 | npm run test:e2e     | Executar Playwright e axe após o build                        |
 | npm run check        | Executar todas as verificações locais na ordem de dependência |
 
+### Lighthouse mobile
+
+Com Node 24 e Chromium do Playwright instalados, execute na raiz, fora da regressão. Use o build padrão sem bindings de IA. A instalação das ferramentas fica isolada em `scripts/lighthouse/node_modules`.
+
+```sh
+npm install --prefix scripts/lighthouse --no-save --ignore-scripts --no-audit --no-fund lighthouse@13.9.1 puppeteer-core@26.3.0
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4187 --strictPort
+```
+
+Em outro terminal, defina `CHROMIUM_PATH` com o executável do Chromium Headless Shell da versão instalada. Exemplo para PowerShell com a revisão 1260 do Playwright no Windows.
+
+```powershell
+$env:CHROMIUM_PATH = "$env:LOCALAPPDATA\ms-playwright\chromium_headless_shell-1260\chrome-headless-shell-win64\chrome-headless-shell.exe"
+node scripts/lighthouse/measure.mjs
+```
+
+O [roteiro](scripts/lighthouse/measure.mjs) usa perfis novos e intercepta a Open-Meteo com dados de teste. Executa três navegações por tela, valida a previsão após a busca e falha se a mediana de qualquer tela ficar abaixo de 90. O diagnóstico de cache de navegação, de peso zero, fica desativado para preservar o estado da aba. Guarde os JSONs de `test-results/performance/` antes de executar Playwright, que limpa essa pasta. Encerre o preview com Ctrl+C. [Resultados e limites da medição](docs/PROJECT_STATUS.md#aotp-009d--desempenho--26122026).
+
+## Licenças e créditos
+
+Projeto pessoal ou educacional sem promoção comercial. A [revisão da candidata 1.0](docs/AOTP-010.md) registra as cotas, os testes e as ressalvas de acessibilidade.
+
+Dados da [Open-Meteo](https://open-meteo.com/) sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), localidades do [GeoNames](https://www.geonames.org/) e qualidade do ar do [CAMS ENSEMBLE via Open-Meteo](https://open-meteo.com/en/docs/air-quality-api). O aplicativo traduz e formata valores, agrupa horários e calcula avisos e recomendações próprios. A licença dos dados e os [termos de uso da API gratuita](https://open-meteo.com/en/terms) têm escopos distintos.
+
+**Built with Llama** · [Llama 3.3 Community License](https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/LICENSE) · [Uso aceitável](https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/USE_POLICY.md). O modo de IA utiliza inferência hospedada na Cloudflare.
+
+Cada build gera `licenses.md` com os avisos das bibliotecas JavaScript incluídas. A [licença da Plus Jakarta Sans](public/plus-jakarta-sans-license.txt) acompanha a fonte. Os avisos de terceiros não concedem licença sobre o código próprio.
+
 ## Mapa
 
 - src/ — React, Tailwind e testes de componentes.

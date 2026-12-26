@@ -1,8 +1,12 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { History as HistoryIcon, Trash2, X, MapPin } from 'lucide-react'
 
 import type { City } from './weather/api'
+
+function cityLabel(place: City) {
+  return [place.name, place.admin1, place.country].filter(Boolean).join(', ')
+}
 
 export default function History({
   history,
@@ -16,17 +20,28 @@ export default function History({
   clear: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const close = useRef<HTMLButtonElement>(null)
+  const erase = useRef<HTMLButtonElement>(null)
   const { t } = useTranslation()
   const [confirm, setConfirm] = useState(false)
+  const [removed, setRemoved] = useState('')
+  function closeHistory() {
+    dialog.current?.close()
+    setConfirm(false)
+    setRemoved('')
+  }
+  useLayoutEffect(() => {
+    if (!confirm && dialog.current?.open) erase.current?.focus()
+  }, [confirm])
   return (
     <>
       <button
         type="button"
         className="glass history-trigger"
+        aria-haspopup="dialog"
         aria-label={t('history')}
         title={t('history')}
         onClick={() => {
-          setConfirm(false)
           dialog.current?.showModal()
         }}
       >
@@ -36,13 +51,18 @@ export default function History({
         ref={dialog}
         aria-labelledby="history-title"
         className="history glass"
+        onCancel={(event) => {
+          event.preventDefault()
+          closeHistory()
+        }}
       >
         <h2 id="history-title">{t('history')}</h2>
         <button
           type="button"
           className="close"
+          ref={close}
           aria-label={t('dismiss')}
-          onClick={() => dialog.current?.close()}
+          onClick={closeHistory}
         >
           <X size={19} />
         </button>
@@ -55,7 +75,7 @@ export default function History({
                 <button
                   className="recall"
                   onClick={() => {
-                    dialog.current?.close()
+                    closeHistory()
                     select(place)
                   }}
                 >
@@ -68,16 +88,12 @@ export default function History({
                   </span>
                 </button>
                 <button
-                  aria-label={
-                    t('remove') +
-                    ' ' +
-                    [place.name, place.admin1, place.country]
-                      .filter(Boolean)
-                      .join(', ')
-                  }
-                  onClick={() =>
+                  aria-label={t('remove') + ' ' + cityLabel(place)}
+                  onClick={() => {
+                    close.current?.focus()
+                    setRemoved(cityLabel(place))
                     update(history.filter((c) => c.id !== place.id))
-                  }
+                  }}
                 >
                   <Trash2 size={17} />
                 </button>
@@ -85,16 +101,23 @@ export default function History({
             ))}
           </ul>
         )}
+        <span role="status" className="sr-only">
+          {removed && t('removedCity', { city: removed })}
+        </span>
         {confirm ? (
           <div>
-            <p>{t('confirm')}</p>
-            <button onClick={() => setConfirm(false)}>
+            <p id="history-confirm">{t('confirm')}</p>
+            <button
+              autoFocus
+              aria-describedby="history-confirm"
+              onClick={() => setConfirm(false)}
+            >
               {t('cancel')}
             </button>{' '}
             <button
               className="erase"
               onClick={() => {
-                dialog.current?.close()
+                closeHistory()
                 clear()
               }}
             >
@@ -102,7 +125,11 @@ export default function History({
             </button>
           </div>
         ) : (
-          <button className="erase" onClick={() => setConfirm(true)}>
+          <button
+            ref={erase}
+            className="erase"
+            onClick={() => setConfirm(true)}
+          >
             {t('erase')}
           </button>
         )}

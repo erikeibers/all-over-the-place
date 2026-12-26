@@ -16,7 +16,7 @@
 }
 main:has(.comparison) {
   align-items: start;
-  padding-block: 0 32px;
+  padding-block: 12px 32px;
 }
 main:has(.comparison) section > h1,
 main:has(.comparison) .subtitle {
@@ -27,6 +27,7 @@ main:has(.comparison) .search {
   margin: 0 auto;
 }
 .compare-head {
+  scroll-margin-top: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;

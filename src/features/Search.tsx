@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import Comparison, { type Pair, type Slot } from './comparison/Comparison'
@@ -41,6 +47,10 @@ export default function Search({
     () => location.hash === '#/compare',
   )
   const [pair, setPair] = useState<Pair>([])
+  const comparisonHeading = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    comparisonHeading.current?.scrollIntoView({ block: 'nearest' })
+  }, [comparing, pair])
   const [slot, setSlot] = useState<Slot>(0)
   const [duplicate, setDuplicate] = useState(false)
   const [session, setSession] = useState(0)
@@ -150,7 +160,7 @@ export default function Search({
       />
       {(comparing || open || !city) && <Landscape paused={paused} />}
       {comparing && (
-        <div className="compare-head">
+        <div ref={comparisonHeading} className="compare-head">
           <h1>{t('compare.title')}</h1>
           <button
             className="glass"

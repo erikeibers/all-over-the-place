@@ -1,6 +1,90 @@
 # Estado do projeto
 
-25/12/2026 · Fase 09 concluída localmente · AOTP-007 e AOTP-008 ainda não publicadas · [Aplicação na Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) · prévia AOTP-002 no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/), versão 1.0 ainda não lançada.
+26/12/2026 · Fase 11 concluída com ressalva · lançamento 1.0 autorizado na [Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) · prévia AOTP-002 preservada no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/).
+
+## Lançamento 1.0 · 26/12/2026
+
+Autorizado um push na main para publicar a revisão das AOTP-009 e AOTP-010 no ambiente production. Conferir o resultado em [Deployments](https://github.com/erikeibers/all-over-the-place/deployments/production). Antes do envio, main em `fee2704`, página 200 com `index-vax78m5R.js` e ambas as rotas de IA com GET 405. Sem migração. Em divergência de revisão, erro de carregamento ou falha das rotas, interromper e avaliar [reversão autorizada](../README.md#publicação-principal-na-cloudflare).
+
+## AOTP-010 · Revisão da versão 1.0 · 26/12/2026
+
+[Fase 11](ROADMAP.md) · [Checklist, custos e licenças](AOTP-010.md). O responsável confirmou uso pessoal ou educacional sem promoção comercial. A geração de avisos de licença passou a integrar os builds. A dispensa de AC05–06 vale para esta entrega e preserva o risco de acessibilidade descrito no relatório.
+
+Corrigido o fechamento tardio do histórico. Na instalação limpa, passaram 114 testes Vitest e 102 Playwright, builds padrão, AI e Pages, conferência dos avisos e simulação do Wrangler. Lighthouse mobile revalidado, 99 na entrada e 92 no dashboard. Próxima ação — definir a revisão de lançamento e obter autorização antes de qualquer publicação. Um push na main publica automaticamente na Cloudflare depois dos testes.
+
+## AOTP-009e · Regressão e relatório · 26/12/2026
+
+[Fase 10](ROADMAP.md) · [Relatório da revisão local](AOTP-009.md) · [AC12](BACKLOG.md#matriz-de-aceite-da-aotp-009) aceito com ressalva. Reproduzida a perda de foco na comparação após fechar o assistente. O novo teste falhou antes do ajuste. Após a correção, passaram seis execuções focadas nos três navegadores.
+
+Na revisão corrigida, passaram `npm run check` (114 Vitest e 102 Playwright), `npm run build:ai` e `npm run build:pages`. AC11 revalidado, medianas 100 na entrada e 95 no dashboard. A automação gráfica falhou antes de iniciar o Narrador, mesmo após reinício. Com a [dispensa da revisão manual](AOTP-009.md#revisão-manual-dispensada), encerradas AOTP-009b, 009e e fase 10.
+
+## AOTP-009d · Desempenho · 26/12/2026
+
+[Fase 10](ROADMAP.md) · [AC11](BACKLOG.md#matriz-de-aceite-da-aotp-009) · RNF03. [Roteiro e reprodução](../README.md#lighthouse-mobile). Base local `fee2704` com alterações de 009a–d. Próxima ação — concluir a revisão com leitor de tela da 009b antes do aceite final da 009e. Repetir AC11 após mudanças do cliente.
+
+- Windows, Node 24.21.0, Lighthouse 13.9.1, Puppeteer Core 26.3.0 e Chromium Headless Shell 161.0.8219.4 do Playwright. Preview local do build padrão, processo e perfil novos a cada navegação, cache frio, pt-BR, tema claro e movimento normal. Mobile 412 × 823, DPR 1,75. Rede simulada com RTT de 150 ms e 1.638,4 kbit/s, CPU 4× mais lenta.
+- Entrada com exemplos visíveis. Dashboard desde a entrada, digitação de Sao e clique na opção. Conferidos a URL final do relatório e do navegador, São Paulo, 22 °C, 24 horas e sete dias em `#/forecast/1`. Open-Meteo interceptada no teste e roupa local após 503 do Worker sem IA. A nota cobre o fluxo completo. O LCP corresponde ao título inicial e não mede isoladamente a espera pela previsão.
+- Exploração fora da série de aceite — Chromium completo com clique sintético teve medianas 77 e 48, com tarefa longa sem atribuição na entrada e CLS acima de 1 na troca de tela. Com GPU desativada e interação pelo navegador, 99 e 94. As condições mudaram juntas, sem atribuição causal. No Headless Shell, descartadas rodadas que voltaram à entrada. O roteiro exclui o diagnóstico `bf-cache`, que pode navegar para fora da página e tem peso zero na nota. Mantidos os indicadores pontuados.
+- Primeira série válida no Headless Shell, 99/100/99 e 95/92/93. Repetida após mudança no CSS gerado. Resultados locais não estimam a latência real do provedor ou o desempenho em aparelhos físicos.
+
+**Série final aprovada** — três execuções por tela, sem alertas do Lighthouse. Relatórios locais em `test-results/performance/`. Tamanhos em bytes por arquivo, bruto e gzip com Node zlib. `index-iH0seKc9.js` 483.009 e 150.619, `index-Bzmp79O2.css` 33.155 e 10.745.
+
+| Tela      | Notas        | Mediana | TBT mediano | CLS mediano |
+| --------- | ------------ | ------- | ----------- | ----------- |
+| Entrada   | 100, 100, 99 | 100     | 50 ms       | 0,009       |
+| Dashboard | 95, 91, 92   | 92      | 220 ms      | 0,119       |
+
+Na primeira regressão, o chat reabriu no Chromium ao acionar o fechamento da comparação após Escape. O teste agora aguarda o evento de fechamento antes da próxima tecla. Passaram quatro repetições focadas e a nova regressão com `npm run check` (114 Vitest e 99 Playwright nos três navegadores), `npm run build:ai` e `npm run build:pages`. Sem alteração no comportamento do chat. Conferir a sequência rápida manualmente na 009b. Sem inferência real, CI remota ou publicação.
+
+## AOTP-009c · Dados e segurança · 26/12/2026
+
+[Fase 10](ROADMAP.md) · [AC08–10](BACKLOG.md#matriz-de-aceite-da-aotp-009) · ADR-010, 013 e 014. Próxima ação — medir entrada e dashboard na 009d. O leitor de tela continua pendente na 009b.
+
+- AC08 — [armazenamento](../src/features/localData.test.ts) e [dashboard](../tests/e2e/dashboard.spec.ts). Cancelar preserva histórico, preferências e mala após recarga. Confirmar restaura o tema automático, remove os registros próprios e preserva a chave de terceiros. Com armazenamento bloqueado, o histórico funciona em memória, pode ser limpo e a interface informa a indisponibilidade.
+- AC09 — [teste do Worker](../worker/requests.test.ts). Um byte inválido na pergunta resultava em 502 com IA simulada. A decodificação estrita agora retorna 400 antes da cota. Nos três fluxos, origem, formato, tamanho e corpo inválidos não acionaram o limitador nem o modelo. Uma chamada de cada por sucesso. Um registro por requisição testada com apenas evento, status e duração (0 ms nas rejeições e 17 ms no sucesso com relógio simulado).
+- AC10 — inspeção dos corpos enviados e prévia com dados de teste. Mesmo na segunda pergunta, apenas texto atual e idioma seguem para interpretação. Roupa e mala usam resumos sem histórico ou conversa. Compartilhamento e cópia simulados.
+- [Configuração](../vite.config.ts) com chave compartilhada, seis requisições por 60 s. O [limite é aproximado por localidade](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). Workers Free confirmado pelo titular na AOTP-004, com [10 mil neurônios diários](https://developers.cloudflare.com/workers-ai/platform/pricing/). A contingência local cobre 429. Sem consulta ao faturamento, inferência real, CI remota ou publicação.
+
+- Busca por padrões comuns de tokens, chaves privadas e credenciais em seis commits, 100 arquivos locais e oito artefatos textuais dos builds sem ocorrências. Apenas `.env.example` no histórico de arquivos de ambiente. A verificação por padrões tem cobertura limitada.
+- Node 24.21.0. Corrigidos o tipo do simulador de IA e a posição da verificação de armazenamento bloqueado. A matriz de zoom agora aguarda o evento de fechamento antes de verificar foco. Após quatro falhas Playwright, passaram nove execuções focadas, `npm run check` (114 Vitest e 99 Playwright em Chromium, Firefox e WebKit), `npm run build:ai` e `npm run build:pages`.
+
+## AOTP-009b · Interface e acessibilidade · 25/12/2026
+
+[Fase 10](ROADMAP.md) · [AC05–07](BACKLOG.md#matriz-de-aceite-da-aotp-009) · em validação local. Windows 10.0.26200, Node 24.21.0, Chromium 161.0.8219.4, Firefox 162.0.1 e WebKit 27.2 via Playwright.
+
+- **AC05 parcial.** O teste com nome longo reproduziu transbordamento dos sete dias a 768 px com zoom CSS de 200%. A grade agora responde ao painel. [Matriz](../tests/e2e/dashboard.spec.ts) com mala aberta, histórico, prévia e chat nos dois idiomas e temas. Chromium a 320 px em 100%, 768 e 1440 px em 100% e 200%. Firefox e WebKit a 768 px nos dois níveis. Inspeção de capturas da entrada e do painel, inclusive título sobre a lua. Zoom CSS não reproduz todos os efeitos do zoom nativo.
+- **Contraste da entrada.** Estrelas e nuvens reduziam o contraste. O degradê agora cobre as camadas decorativas. No Chromium com movimento reduzido, medição do branco contra o pixel mais claro nos retângulos do texto ocultado, sem sombra, em 320 × 640, 768 × 800, 1440 × 800 e 1440 × 480 nos dois temas e idiomas. Mínimos de 3,95:1 no título grande e 5,46:1 no subtítulo. Cálculo de composição do token de borda sobre o vidro claro e escuro com fundo branco resultou em 3,61:1 e 3,82:1 contra o interior. Amostra limitada a essas superfícies.
+- **AC06 parcial.** [Histórico](../tests/e2e/base.spec.ts) com indicação de seleção, anúncio de remoção com região e país, descrição da confirmação, foco inicial em Cancelar e retorno ao acionador. [Comparação](../tests/e2e/comparison.spec.ts) com chat por teclado. O axe e as asserções de foco não comprovam o que o leitor anuncia.
+- **AC07 verificado localmente.** [Vitest](../src/i18n.test.ts) compara chaves, conteúdo não vazio e interpolações. Playwright verifica tema automático e manual, destino preservado, erro traduzido sem nova consulta, pausa e redução pelo sistema. Inspeção visual em pt-BR e en.
+- **Regressão após as correções de foco e contraste.** Passaram `npm run check` (110 Vitest, 99 Playwright em 4 minutos, incluindo axe nos fluxos cobertos), `npm run build:ai` e `npm run build:pages`. Sem inferência real, CI remota ou publicação.
+- **Zoom nativo em 25/12/2026.** Chromium 161.0.8219.4 sem interface gráfica, build local e dados simulados em perfis temporários. Zoom do perfil confirmado em `Page.getLayoutMetrics` (zoom 1 e 2, escala visual 1). Janelas de 640 × 900 e 1440 × 900 renderizaram 320 × 450 e 720 × 450 CSS px a 200%. Oito combinações com pt-BR/claro e en/escuro. Busca por setas, 503 e recuperação, avisos, mala marcada com Espaço, prévia sem envio, chat, comparação, remoção de cidade, cancelamento e confirmação de limpeza. Sem transbordamento horizontal nos contêineres medidos. Conferidas capturas a 320 px úteis.
+- **Correções de foco em 25/12/2026.** Reproduzidas três falhas em Chromium antes dos ajustes. [Nova tentativa](../tests/e2e/base.spec.ts) transfere o foco para o título da cidade antes da consulta, evitando que volte ao corpo da página. Na [comparação](../tests/e2e/comparison.spec.ts), a seleção revela o cabeçalho da seção sem mover o foco do campo. Na [prévia](../tests/e2e/dashboard.spec.ts), só a margem de rolagem não bastou no Firefox. O diálogo agora revela o controle ao receber foco. Passaram as nove execuções focadas nos três navegadores.
+- **Revalidação com zoom nativo.** Repetidas as oito combinações acima após os ajustes. Título focado após 503 seguido de sucesso, botão de fechar a comparação 12 px abaixo do cabeçalho com Shift+Tab e ao menos 7 px para o contorno da ação na prévia com Tab. Inspeção de capturas a 320 × 450 px úteis. Sem envio real ou consumo de IA.
+- **Leitor de tela bloqueado.** A sessão gráfica falhou na inicialização mesmo após reinício da automação. O Narrador do Windows 10.0.26100.9949 não foi executado. A árvore de acessibilidade expôs o alerta de erro, o log do chat, o status do histórico e a descrição de Cancelar. A fala e a ordem dos anúncios permanecem sem verificação.
+- **Roteiro manual pendente.** Registrar sistema, navegador, leitor e versões. Em perfil de teste, percorrer com Tab e Shift+Tab a busca, opções com setas e Enter, erro e nova tentativa, comparação, chat, avisos, mala com Espaço e prévia sem enviar. Conferir nomes, estados e anúncios, ordem e visibilidade do foco, Escape e retorno. No histórico, remover um homônimo, cancelar a limpeza e depois confirmar com dados de teste. Repetir com o leitor ativo e zoom nativo de 100% e 200%, temas e idiomas alternados, verificando contraste, controles encobertos e rolagem. Registrar cada achado antes de fechar AC05–06. A 009c pode avançar em paralelo.
+
+## AOTP-009a · Resiliência · 25/12/2026
+
+[Fase 10](ROADMAP.md) · [AC01–04](BACKLOG.md#matriz-de-aceite-da-aotp-009) verificados localmente. Apenas testes e documentação. Sem bloqueio para 009b, revisão da interface e acessibilidade.
+
+- AC01–02 — em pt-BR e en, o Worker com IA simulada aceitou 9 itens para 16–20 °C e 12 para 12–24 °C. No segundo cenário, 9 itens resultaram em 502. O componente preservou os 12 itens locais e a marcação feita durante a espera, indicou a origem local e fez um único POST. Permanece o risco de resposta incompleta do modelo real observado em 2 de 4 consultas no deploy.
+- AC03 — Chromium, Firefox e WebKit mantiveram previsão, roupa e interpretação local em 429, 503 e timeout de rede simulado, com um POST por rota. Pages local no Chromium a 320 px com busca, roupa, mala de 12 itens e pergunta local, zero POST.
+- AC04 — verificados busca sem resultado, carregamento antes do 503 e recuperação manual. A nova tentativa do ar exibiu zero US AQI com duas consultas de ar e só uma de previsão. Passaram também os cenários de previsão desatualizada e recuperação independente na comparação.
+- Node 24.21.0. Passaram 34 testes Vitest e sete execuções Chromium focados. Regressão aprovada em `npm run check` (109 Vitest e 90 Playwright), `npm run build:ai` e `npm run build:pages`. Sem IA real, CI remota ou publicação. Leitor de tela e Lighthouse seguem nas etapas 009b e 009d.
+
+## AOTP-009 · planejamento de qualidade e privacidade · 25/12/2026
+
+[Fase 10](ROADMAP.md) aberta no [backlog](BACKLOG.md#atual) com cinco incrementos e 12 critérios para RF19–20 e RNF01–12. Conferidos o contrato de viagem, os testes existentes e a navegação em memória. Em duas de quatro consultas no deploy, a IA retornou listas incompletas. Falta cobrir o 502 no componente para o caso de 12 a 24 °C.
+
+Próxima ação — implementar 009a com IA simulada. Sem bloqueio local para começar. Leitor de tela manual e medições Lighthouse ainda pendentes. Nenhum aceite novo de execução nesta etapa de planejamento.
+
+## Publicação das AOTP-007 e AOTP-008 · 25/12/2026
+
+[Execução 51784209241](https://github.com/erikeibers/all-over-the-place/actions/runs/51784209241) aprovada na main para `fee2704`. Worker `73ded90f-c618-4a69-a954-69638e676a16`, anterior `302aebf7-1692-4609-b452-552f3e764300`. Sem migração ou atualização do Pages. Reversão mediante autorização conforme o [procedimento](../README.md#publicação-principal-na-cloudflare).
+
+- Passaram localmente `npm run check` (101 Vitest e 81 Playwright), builds ai e pages e simulação do Wrangler. CI e deploy aprovados. Página, JavaScript da revisão e GET 405 nas duas rotas confirmados pela CI e localmente em produção.
+- [ADR-013](adr/README.md) — teste autorizado do Worker local com API real e limitador simulado. Em pt-BR e en, com cobertura de 4/5 dias e 70% de chuva, a faixa de 16 a 20 °C passou com nove itens. A de 12 a 24 °C retornou nove dos 12 exigidos em ambos os idiomas. O Worker recusou as listas com 502. A interface preserva as regras locais conforme testes automatizados. Quatro inferências, 732 tokens de entrada e 130 de saída, estimativa de 46,15 neurônios pelas [tarifas](https://developers.cloudflare.com/workers-ai/platform/pricing/). Sem leitura de faturamento.
+- A falha de seleção entre faixas de temperatura integra a [AOTP-009a](BACKLOG.md#atual).
 
 ## AOTP-008d · compartilhamento e cópia · 25/12/2026
 

@@ -48,7 +48,14 @@ it('não sobrescreve nem exclui a mala alterada em outra aba', () => {
   expect(readTrip()).toEqual(changed)
 })
 
-function openTrip() {
+function openTrip(
+  daily = {
+    time: [Date.parse('2026-12-25') / 1000],
+    temperature_2m_min: [0],
+    temperature_2m_max: [28],
+    precipitation_probability_max: [50],
+  },
+) {
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
   render(
@@ -63,21 +70,16 @@ function openTrip() {
           weather_code: 0,
           is_day: 1,
         },
-        daily: {
-          time: [Date.parse('2026-12-25') / 1000],
-          temperature_2m_min: [0],
-          temperature_2m_max: [28],
-          precipitation_probability_max: [50],
-        },
+        daily,
       }}
     />,
   )
-  fireEvent.click(screen.getByRole('button', { name: 'Preparar a mala' }))
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('trip.title') }))
   return {
     fetch,
-    start: screen.getByLabelText('Ida'),
-    end: screen.getByLabelText('Volta'),
-    submit: screen.getByRole('button', { name: 'Montar lista' }),
+    start: screen.getByLabelText(i18n.t('trip.start')),
+    end: screen.getByLabelText(i18n.t('trip.end')),
+    submit: screen.getByRole('button', { name: i18n.t('trip.generate') }),
   }
 }
 
@@ -184,6 +186,55 @@ it.each(['pt-BR', 'en'])(
     expect(tee).toBeChecked()
     expect(screen.getByLabelText(i18n.t('pieces.lightPants'))).toBeVisible()
     expect(fetch).toHaveBeenCalledTimes(1)
+  },
+)
+
+it.each(['pt-BR', 'en'])(
+  'preserva os 12 itens e a marcação após 502 em %s',
+  async (language) => {
+    await i18n.changeLanguage(language)
+    const { fetch, start, end, submit } = openTrip({
+      time: [25, 26, 27, 28].map((day) => Date.UTC(2026, 11, day) / 1000),
+      temperature_2m_min: [12, 15, 16, 18],
+      temperature_2m_max: [18, 20, 22, 24],
+      precipitation_probability_max: [10, 20, 70, 0],
+    })
+    const pending = pendingResponse()
+    fetch.mockReturnValue(pending.promise)
+    fireEvent.change(start, { target: { value: '2026-12-25' } })
+    fireEvent.change(end, { target: { value: '2026-12-29' } })
+    fireEvent.click(submit)
+    const labels = () =>
+      screen
+        .getAllByRole('checkbox')
+        .map((box) => box.closest('label')?.textContent)
+    const before = labels()
+    expect(before).toHaveLength(12)
+    expect(new Set(before).size).toBe(12)
+    const documents = language === 'en' ? 'Travel documents' : 'Documentos'
+    fireEvent.click(screen.getByLabelText(documents))
+    pending.resolve(Response.json({ code: 'INVALID_OUTPUT' }, { status: 502 }))
+    expect(
+      await screen.findByText(
+        language === 'en'
+          ? 'Local suggestion · AI unavailable'
+          : 'Sugestão local · IA indisponível',
+      ),
+    ).toBeVisible()
+    expect(labels()).toEqual(before)
+    expect(screen.getByLabelText(documents)).toBeChecked()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/advice',
+      expect.objectContaining({ method: 'POST' }),
+    )
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+      purpose: 'travel',
+      language,
+      total: 5,
+      covered: 4,
+      summary: { min: 12, max: 24, rainChance: 70 },
+    })
   },
 )
 

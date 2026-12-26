@@ -1,6 +1,6 @@
 # All Over the Place · especificação 1.0
 
-Portfólio profissional de acesso mundial em português brasileiro e inglês. A pessoa consulta a previsão e decide o que vestir, se precisa ajustar uma atividade ou o que levar na mala. A prévia AOTP-001 foi autorizada no GitHub Pages antes do lançamento completo da versão 1.0. A inicialização foi autorizada em 24/12/2026. Implementação funcional e publicação são etapas distintas.
+Projeto pessoal ou educacional de acesso mundial em português brasileiro e inglês, sem promoção comercial. A pessoa consulta a previsão e decide o que vestir, se precisa ajustar uma atividade ou o que levar na mala. A prévia AOTP-001 foi autorizada no GitHub Pages antes do lançamento completo da versão 1.0. A inicialização foi autorizada em 24/12/2026. Implementação funcional e publicação são etapas distintas.
 
 ## Jornadas e aceite
 
@@ -48,6 +48,6 @@ Um visitante pesquisa pelo nome ou faz uma pergunta, escolhe entre localidades p
 
 ## Limites e hipóteses
 
-Sem login, banco, sincronização, favoritos, GPS automático, perfis de estilo, imagens por IA, alertas oficiais, push, PWA, app nativo, anúncios ou monetização. Tráfego inicial baixo e uso não comercial são hipóteses. Sem prazo definido. Validar licença antes de publicar. O vídeo de referência não pôde ser verificado. O escopo acima e a referência [WhetherWear](https://www.whetherwear.com/) orientam o produto.
+Sem login, banco, sincronização, favoritos, GPS automático, perfis de estilo, imagens por IA, alertas oficiais, push, PWA, app nativo, anúncios ou monetização. Tráfego inicial baixo é uma hipótese. A finalidade não comercial foi confirmada pelo responsável na [AOTP-010](AOTP-010.md). Reavaliar os termos antes de mudar a finalidade. Sem prazo definido. O vídeo de referência não pôde ser verificado. O escopo acima e a referência [WhetherWear](https://www.whetherwear.com/) orientam o produto.
 
 Meta proposta de usabilidade antes da publicação — em uma rodada com cinco participantes, ao menos quatro devem encontrar a previsão e identificar o que vestir sem ajuda. Não há medições ainda.

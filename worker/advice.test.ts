@@ -47,6 +47,53 @@ const travel = {
 const packing = { items: [...basics, 'linen', 'trousers', 'sandals', 'shorts'] }
 const uncovered = { purpose: 'travel', language: 'en', total: 2, covered: 0 }
 
+const mild = [
+  ...basics,
+  'longSleeve',
+  'trousers',
+  'raincoat',
+  'boots',
+  'umbrella',
+]
+const mixed = [
+  ...basics,
+  'knit',
+  'trousers',
+  'coat',
+  'boots',
+  'umbrella',
+  'tee',
+  'lightPants',
+  'raincoat',
+]
+for (const language of ['pt-BR', 'en']) {
+  it.each([
+    { min: 16, max: 20, items: mild, status: 200 },
+    { min: 12, max: 24, items: mixed, status: 200 },
+    { min: 12, max: 24, items: mixed.slice(0, 9), status: 502 },
+  ])(
+    `mala em ${language} de $min a $max °C retorna $status`,
+    async ({ min, max, items, status }) => {
+      const env = setup(vi.fn().mockResolvedValue({ response: { items } }))
+      const response = await worker.fetch(
+        post({
+          purpose: 'travel',
+          language,
+          total: 5,
+          covered: 4,
+          summary: { min, max, rainChance: 70 },
+        }),
+        env,
+      )
+      expect(env.AI.run).toHaveBeenCalledTimes(1)
+      expect(response.status).toBe(status)
+      expect(await response.json()).toEqual(
+        status === 200 ? { items } : { code: 'INVALID_OUTPUT' },
+      )
+    },
+  )
+}
+
 it.each(['pt-BR', 'en'])(
   'gera a mala em %s com dados agregados e cota compartilhada',
   async (language) => {

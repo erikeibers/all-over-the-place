@@ -35,7 +35,11 @@ async function readBrief(request: Request, interpret: boolean) {
       size += value.length
     }
     const parsed = (interpret ? question : advice).safeParse(
-      JSON.parse(new TextDecoder().decode(bytes.subarray(0, size))),
+      JSON.parse(
+        new TextDecoder('utf-8', { fatal: true }).decode(
+          bytes.subarray(0, size),
+        ),
+      ),
     )
     return parsed.success ? parsed.data : reply(400, 'INVALID')
   } catch {

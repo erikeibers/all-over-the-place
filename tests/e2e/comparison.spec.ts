@@ -91,9 +91,32 @@ test('compara dois fusos, impede duplicação e recupera uma falha isolada', asy
   await page.goBack()
   await expect(page.locator('.difference')).toContainText('20°C')
 })
+test('fechamento tardio do chat respeita o próximo foco na comparação', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.locator('.compare-action').click()
+  await page.locator('.chat-launch').press('Enter')
+  const closeComparison = page.locator('.compare-head button')
+  // Reproduz a troca de foco entre a restauração nativa e o evento close.
+  await closeComparison.evaluate(async (button) => {
+    const dialog = document.querySelector<HTMLDialogElement>(
+      'dialog.assistant[open]',
+    )!
+    const closed = new Promise<void>((resolve) => {
+      dialog.addEventListener('close', () => resolve(), { once: true })
+    })
+    dialog.close()
+    button.focus()
+    await closed
+  })
+  await expect(closeComparison).toBeFocused()
+})
+
 test('traz a cidade do dashboard e mantém o chat e a navegação por teclado', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 450 })
   await setup(page)
   await choose(page, 'São Paulo')
   await expect(page.locator('.degrees')).toContainText('24°C')
@@ -103,11 +126,34 @@ test('traz a cidade do dashboard e mantém o chat e a navegação por teclado', 
   await box.fill('To')
   await expect(page.getByRole('option')).toHaveCount(2)
   await box.press('ArrowUp')
+  // Simula a rolagem da lista de sugestões em uma janela baixa.
+  await page.evaluate(() => window.scrollTo(0, 24))
   await box.press('Enter')
   await expect(page.getByRole('article').last()).toContainText('Tokyo')
-  await page.locator('.chat-launch').click()
-  await expect(page.getByRole('dialog')).toBeVisible()
+  const heading = page.locator('.compare-head')
+  const clearance = () =>
+    heading.evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        document.querySelector('header')!.getBoundingClientRect().bottom,
+    )
+  await expect.poll(clearance).toBeGreaterThanOrEqual(7)
+  await page.keyboard.press('Shift+Tab')
+  await expect(heading.getByRole('button')).toBeFocused()
+  await expect.poll(clearance).toBeGreaterThanOrEqual(7)
+  const chat = page.locator('.chat-launch')
+  await chat.press('Enter')
+  await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused()
+  // O foco nativo volta antes do onClose do chat. Aguarde os dois.
+  const closing = await page.getByRole('dialog').evaluateHandle((element) => ({
+    closed: new Promise<void>((resolve) => {
+      element.addEventListener('close', () => resolve(), { once: true })
+    }),
+  }))
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Fechar comparação' }).click()
+  await closing.evaluate(({ closed }) => closed)
+  await closing.dispose()
+  await expect(chat).toBeFocused()
+  await page.getByRole('button', { name: 'Fechar comparação' }).press('Enter')
   await expect(page.locator('.degrees')).toContainText('24°C')
 })

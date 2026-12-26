@@ -27,6 +27,9 @@ export default defineConfig(({ mode }) => {
         }),
     ],
     base: pages ? '/all-over-the-place/' : '/',
-    build: pages ? { outDir: 'dist/pages' } : {},
+    build: {
+      license: { fileName: 'licenses.md' },
+      ...(pages && { outDir: 'dist/pages' }),
+    },
   }
 })

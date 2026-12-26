@@ -84,6 +84,7 @@ export default function Preview({ getText }: { getText: () => string }) {
         ref={dialog}
         className="share-preview"
         aria-labelledby="preview-title"
+        onFocus={(event) => event.target.scrollIntoView({ block: 'nearest' })}
         onCancel={() => setText('')}
       >
         <div className="preview-heading">

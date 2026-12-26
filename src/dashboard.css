@@ -75,6 +75,7 @@
   width: min(1080px, 100%);
 }
 .dashboard {
+  container-type: inline-size;
   margin-top: 22px;
   display: grid;
   gap: 16px;
@@ -225,7 +226,7 @@ main:has(.dashboard) .search {
   font-size: 13px;
   color: #bde6ff;
 }
-@media (max-width: 920px) {
+@container (max-width: 888px) {
   .summary {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -239,7 +240,7 @@ main:has(.dashboard) .search {
     font-size: 13px;
   }
 }
-@media (max-width: 720px) {
+@container (max-width: 688px) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -272,6 +273,8 @@ main:has(.dashboard) .search {
   .hours li {
     flex-basis: 78px;
   }
+}
+@media (max-width: 720px) {
   .history-trigger {
     width: 42px;
     height: 42px;

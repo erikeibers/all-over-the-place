@@ -1,6 +1,6 @@
 # Roadmap · versão 1.0
 
-Prévia pública AOTP-001 autorizada no GitHub Pages. A versão 1.0 depende de todos os aceites e de nova autorização. [Backlog e testes](BACKLOG.md).
+Prévia AOTP-002 no GitHub Pages e fase 09 na Cloudflare. A [fase 10](AOTP-009.md) foi encerrada com dispensa de AC05–06 pelo responsável. A [fase 11](AOTP-010.md) revisa a candidata 1.0. O lançamento exige autorização específica. [Backlog e testes](BACKLOG.md).
 
 | Fase | Resultado                                                    | Tarefa    | Depende de |
 | ---- | ------------------------------------------------------------ | --------- | ---------- |

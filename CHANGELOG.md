@@ -1,6 +1,25 @@
 # Changelog
 
-## Em desenvolvimento
+## Versão 1.0
+
+### 26/12/2026 · AOTP-010
+
+- Reabrir o histórico logo após fechá-lo não cancela mais a nova confirmação de limpeza.
+- Os builds incluem os avisos das bibliotecas em `licenses.md`. [Checklist da candidata 1.0](docs/AOTP-010.md) com requisitos, custos e licenças.
+
+### 26/12/2026 · AOTP-009e
+
+- Ao fechar o assistente, o foco permanece no próximo controle se a pessoa já tiver avançado pelo teclado.
+
+### 26/12/2026 · AOTP-009c
+
+- O Worker rejeita JSON com UTF-8 inválido com HTTP 400 antes de consultar o limitador ou a IA.
+
+### 25/12/2026 · AOTP-009b
+
+- Ao tentar carregar a previsão novamente, o foco vai para o nome da cidade. A comparação mantém o título e o botão de fechar visíveis. A prévia rola para mostrar o contorno do controle em foco.
+- A previsão de sete dias e os indicadores se reorganizam conforme o espaço disponível no painel ampliado. O título mantém um fundo de contraste sobre o cenário.
+- A busca destaca a sugestão selecionada pelo teclado. O histórico anuncia a localidade removida e posiciona o foco em Cancelar antes da limpeza dos dados.
 
 ### 25/12/2026 · AOTP-008d
 

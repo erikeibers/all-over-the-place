@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -38,6 +38,7 @@ export default function Result({
     const timer = setInterval(() => setNow(Date.now()), 10000)
     return () => clearInterval(timer)
   }, [])
+  const heading = useRef<HTMLHeadingElement>(null)
   const key = [city.id, city.latitude, city.longitude]
   const query = useQuery({
     queryKey: ['current', ...key],
@@ -49,6 +50,10 @@ export default function Result({
     queryFn: ({ signal }) => airQuality(city, signal),
     refetchInterval: 1800000,
   })
+  function retryForecast() {
+    heading.current?.focus()
+    void query.refetch()
+  }
   const data = query.data
   const lang = i18n.language
   const country =
@@ -124,11 +129,13 @@ export default function Result({
           <button className="close" aria-label={t('close')} onClick={close}>
             <X size={20} />
           </button>
-          <h2>{city.name}</h2>
+          <h2 ref={heading} tabIndex={-1}>
+            {city.name}
+          </h2>
           <small>{[city.admin1, country].filter(Boolean).join(', ')}</small>
           {!data || !current ? (
             query.isError ? (
-              <Retry retry={() => void query.refetch()} />
+              <Retry retry={retryForecast} />
             ) : (
               <p role="status">{t('loading')}</p>
             )
@@ -152,9 +159,7 @@ export default function Result({
               {query.isError && (
                 <p>
                   {t('stale')} {clock.format(query.dataUpdatedAt)}{' '}
-                  <button onClick={() => void query.refetch()}>
-                    {t('retry')}
-                  </button>
+                  <button onClick={retryForecast}>{t('retry')}</button>
                 </p>
               )}
             </>
