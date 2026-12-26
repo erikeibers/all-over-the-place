@@ -4,7 +4,18 @@ Mover cada linha entre seções, mantendo ID. P0 desbloqueia outras entregas, P1
 
 ## Atual
 
-Sem tarefas de implementação abertas para a candidata 1.0. Publicação depende de autorização.
+### AOTP-011 · Assistente conversacional
+
+[Fase 12](ROADMAP.md) · P1 · planejada após a 1.0. [Plano e matriz de aceite](AOTP-011.md). RF02, RF08–10, RF14 e RF20 do [PRD](PRD.md). Como visitante, quero indicar a cidade do meu jeito e continuar a pergunta sem repetir lugar, assunto ou data.
+
+| ID        | Entrega demonstrável                                                                 | Depende de | Aceite  |
+| --------- | ------------------------------------------------------------------------------------ | ---------- | ------- |
+| AOTP-011a | Resolver Ibirama com UF ou estado por extenso na resposta à pergunta do chat, sem IA | AOTP-010   | AC01–03 |
+| AOTP-011b | Compartilhar resolução entre busca, pergunta completa e Worker bilíngue              | 011a       | AC04–06 |
+| AOTP-011c | Sugerir apelidos e grafias próximas com confirmação                                  | 011a       | AC07–08 |
+| AOTP-011d | Resolver respostas curtas, correções e mudança de assunto em memória                 | 011b, 011c | AC09–12 |
+| AOTP-011e | Responder em linguagem natural com dados verificados                                 | 011d       | AC13–14 |
+| AOTP-011f | Validar privacidade, acessibilidade, desempenho e regressão                          | 011a–e     | AC15–17 |
 
 ## Concluídas
 

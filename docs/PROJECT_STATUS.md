@@ -1,8 +1,14 @@
 # Estado do projeto
 
-26/12/2026 · Fase 11 concluída com ressalva · lançamento 1.0 autorizado na [Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) · prévia AOTP-002 preservada no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/).
+26/12/2026 · Fase 11 concluída com ressalva · versão 1.0 publicada e validada na [Cloudflare](https://all-over-the-place.erikeibers.workers.dev/) · prévia AOTP-002 preservada no [GitHub Pages](https://erikeibers.github.io/all-over-the-place/).
+
+## AOTP-011 · Planejamento · 26/12/2026
+
+[Fase 12](ROADMAP.md) · [Backlog](BACKLOG.md#atual) · [Plano e critérios](AOTP-011.md). A revisão de `a15b99c` confirmou que o chat consulta a frase inteira ao aguardar cidade. A consulta anterior à Open-Meteo retornou zero resultados para as duas variantes da captura e dois para Ibirama. A primeira entrega é a 011a, sem bloqueio para começar com testes locais. Nenhuma implementação, inferência ou publicação nesta etapa. Aceites ainda não executados.
 
 ## Lançamento 1.0 · 26/12/2026
+
+[Execução 51972691636](https://github.com/erikeibers/all-over-the-place/actions/runs/51972691636) aprovada para [a15b99c](https://github.com/erikeibers/all-over-the-place/commit/a15b99c1c51c3fb8767dcf02669b0bc373c3760b). Worker `b6cd74e3-4994-4877-9197-f56e000a98f7` publicado às 16h10 UTC. Versão anterior registrada `73ded90f-c618-4a69-a954-69638e676a16`. Passaram a CI com 102 Playwright e a verificação de produção na CI e localmente. Página e `index-BUApMYEC.js` com 200, ambas as rotas com GET 405 e código METHOD, `licenses.md` com 200. No Chromium a 390 × 844, busca e previsão reais de São Paulo com 24 horas e sete dias. POST de IA bloqueado no navegador de teste. Sem leitura de métricas privadas da Cloudflare. Próxima ação — acompanhar erros e consumo das cotas gratuitas.
 
 Autorizado um push na main para publicar a revisão das AOTP-009 e AOTP-010 no ambiente production. Conferir o resultado em [Deployments](https://github.com/erikeibers/all-over-the-place/deployments/production). Antes do envio, main em `fee2704`, página 200 com `index-vax78m5R.js` e ambas as rotas de IA com GET 405. Sem migração. Em divergência de revisão, erro de carregamento ou falha das rotas, interromper e avaliar [reversão autorizada](../README.md#publicação-principal-na-cloudflare).
 
